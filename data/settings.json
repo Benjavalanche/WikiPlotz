@@ -1,0 +1,15 @@
+{
+ "timer": 60,
+ "strikes": 3,
+ "streakBonus": 2,
+ "autocomplete": true,
+ "points": {
+  "correct": 10,
+  "wrong": -2,
+  "skip": -7,
+  "hint": -2,
+  "more": -2,
+  "time": -2
+ },
+ "dailyCount": 10
+}

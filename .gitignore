@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+data/backups/
+data/stats.json
+data/daily.json
+*.tmp
+desktop.ini
+_to_delete/
+cloudflare/seed.sql

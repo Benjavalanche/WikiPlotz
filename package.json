@@ -1,0 +1,15 @@
+{
+  "name": "wikiplotz",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Guess the movie from the opening of its Wikipedia plot, with the names blacked out.",
+  "scripts": {
+    "start": "node server.js",
+    "fetch": "node tools/fetch_wiki.js",
+    "lint": "node tools/lint.js",
+    "build": "node tools/build.js",
+    "test": "node test/wiki.test.js && node test/api.test.js",
+    "deploy": "node tools/build.js && cd cloudflare && npx wrangler deploy"
+  },
+  "engines": { "node": ">=18" }
+}
