@@ -4,11 +4,19 @@
 
 Guess the movie from the opening sentences of its Wikipedia plot, with every name blacked out. It plays like an encyclopedia article: a redacted title, a Plot section with black bars, and an infobox whose rows unlock as clues.
 
+[![The WikiPlotz home page, with a strip of film posters whose titles are blacked out](docs/images/home.png)](https://benjavalanche.github.io/WikiPlotz/)
+
 ## The game
 
 Each round shows the start of a film's Wikipedia **Plot** section, one sentence at a time. Character names, actor names and title words are blacked out automatically. Names come from the article's Cast section, plus anything listed for that film in the admin console. Players can keep reading (−2), unlock clues in order: genre, year, director, then cast (−2 each), guess (three tries, −2 per miss), or skip (−7). A correct answer is +10, plus a streak bonus. Guessing right lifts the redactions and links the Wikipedia article.
 
+| Read and guess | The reveal |
+|---|---|
+| ![A round in progress: two sentences of plot with the names blacked out, and two clues unlocked](docs/images/play.png) | ![The same round after a correct guess, with the names filled in and the poster finished](docs/images/reveal.png) |
+
 Every film has its own poster, drawn by the game. It starts as a yellow sheet of black bars and fills in with each clue: the genre brings the picture and colors, then the year, the director, and finally the title. Films you name are added to the Collection page. The posters are original designs, not the films' real posters.
+
+![The Collection page, showing posters of the films a player has named, sorted by decade](docs/images/collection.png)
 
 Modes: Classic, Against the clock, Multiple choice, and a Daily challenge with the same films for everyone that day. Only the first run of the daily counts for the leaderboard, stats and badges. When the game runs online, it adds a daily leaderboard, "X% of players got this one," and lists of the hardest and easiest films.
 
@@ -39,6 +47,8 @@ On Cloudflare the console asks once for the admin key.
 ## Updating the website
 
 Double-click `update_website.bat`. It fetches plots from Wikipedia in batches (a few minutes for the whole list, with pauses when Wikipedia asks for them), checks the list, and rebuilds `web/index.html` and `cloudflare/seed.sql`. The same steps on the command line are `node tools/fetch_wiki.js`, `node tools/lint.js`, and `node tools/build.js`.
+
+The [online version](https://benjavalanche.github.io/WikiPlotz/) runs on GitHub Pages. It updates itself when a new `web/index.html` is pushed to `main`.
 
 ## Files
 
