@@ -1,5 +1,7 @@
 # WikiPlotz
 
+**[Play it in your browser](https://benjavalanche.github.io/WikiPlotz/)**
+
 Guess the movie from the opening sentences of its Wikipedia plot, with every name blacked out. It plays like an encyclopedia article: a redacted title, a Plot section with black bars, and an infobox whose rows unlock as clues.
 
 ## The game
