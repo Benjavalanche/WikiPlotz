@@ -9,250 +9,334 @@
 <meta property="og:title" content="WikiPlotz">
 <meta property="og:description" content="Guess the movie from the opening of its Wikipedia plot, with every name blacked out.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fff' stroke='%23202122' stroke-width='4'/%3E%3Crect x='12' y='22' width='40' height='8' fill='%23202122'/%3E%3Crect x='12' y='36' width='26' height='8' fill='%23202122'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#211b28" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='2' width='44' height='60' rx='3' fill='%23ffd93b'/%3E%3Cg fill='%231b1620'%3E%3Crect x='16' y='10' width='32' height='7'/%3E%3Crect x='16' y='21' width='20' height='7'/%3E%3Crect x='16' y='32' width='27' height='7'/%3E%3Crect x='16' y='47' width='24' height='9'/%3E%3C/g%3E%3C/svg%3E">
 <script>
-try{const t=localStorage.getItem("wp_theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}
+try{const t=localStorage.getItem("wp_theme");if(t)document.documentElement.dataset.theme=t.replace(/"/g,"");}catch(e){}
 try{if(window.self!==window.top)document.documentElement.classList.add("embed")}catch(e){document.documentElement.classList.add("embed")}
 </script>
 <style>
+/* Two voices: condensed poster lettering for the cinema side, a book serif for the encyclopedia side.
+   Ink bars hide things, yellow marks what has been uncovered. The posters bring the rest of the color. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#f6f6f6,#0d1014);--page:light-dark(#ffffff,#15191e);--side:light-dark(#f8f9fa,#1b2026);--ink:light-dark(#202122,#e8eaed);
-  --muted:light-dark(#54595d,#a2a9b1);--line:light-dark(#a2a9b1,#4a5057);--line2:light-dark(#dadde3,#2c3239);--link:light-dark(#3366cc,#8eaef0);
-  --bar:light-dark(#202122,#d4d7dc);--mark:light-dark(#fff3c4,#4a3d12);--good:light-dark(#14866d,#4fd1a5);--bad:light-dark(#d33,#ff8a80);
-  --warn:light-dark(#a66200,#f0b45a);--chip:light-dark(#eaf3ff,#1e2a3d);--serif:"Linux Libertine","Georgia","Times New Roman",serif;
+  --bg:light-dark(#eceaf1,#17121c);--page:light-dark(#ffffff,#211b28);--side:light-dark(#f5f3f8,#2a2332);--wall:light-dark(#d5cfdf,#0f0b13);
+  --ink:light-dark(#1b1620,#f1ecf5);--muted:light-dark(#625b6b,#aea5b9);--line:light-dark(#b3acbf,#5d5269);--line2:light-dark(#dcd8e4,#3a3244);
+  --link:light-dark(#3450b8,#a9b8ff);--bar:light-dark(#1b1620,#cfc6d9);--mark:light-dark(#fff0a0,#5c4c12);--sun:#ffd93b;--night:#1b1620;
+  --good:light-dark(#157a5e,#5fd0a8);--bad:light-dark(#c4302b,#ff8d85);--warn:light-dark(#b06a00,#f0b862);--chip:light-dark(#eef0fb,#322b45);
+  --display:"Avenir Next Condensed","DIN Condensed",Bahnschrift,"Roboto Condensed",sans-serif-condensed,"Arial Narrow",Impact,sans-serif;
+  --serif:"Linux Libertine","Iowan Old Style",Charter,"Sitka Text",Georgia,"Times New Roman",serif;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+html{scrollbar-gutter:stable}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.2;margin:0}
+button:disabled{cursor:default}
+:is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--link);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-stretch:75%;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
 .hide{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:1.15em;height:1.15em;flex:none;fill:currentColor;vertical-align:-.2em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
 
 /* header */
 header.top{background:var(--page);border-bottom:1px solid var(--line2)}
-.topin{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
-.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left}
-.brand svg{width:44px;height:44px;flex:none}
-.brand b{display:block;font:400 26px/1 var(--serif);letter-spacing:.01em}
-.brand small{display:block;font:italic 13px/1.3 var(--serif);color:var(--muted)}
-.tools{margin-left:auto;display:flex;gap:6px;align-items:center}
-.ib{min-width:40px;height:40px;border:1px solid var(--line2);background:var(--page);border-radius:4px;display:grid;place-items:center;padding:0 10px;font-size:14px}
+.topin{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:8px 26px;min-height:62px}
+.brand{display:flex;align-items:center;background:none;border:0;padding:6px 0;font:400 27px/1 var(--serif);letter-spacing:-.01em}
+.brand span{font:700 25px/1 var(--display);font-stretch:75%;letter-spacing:.01em;background:var(--night);color:var(--sun);padding:5px 7px 4px;margin-left:3px;transition:background .2s,color .2s}
+.brand:hover span{background:var(--sun);color:var(--night)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand span{background:var(--sun);color:var(--night)}}
+:root[data-theme=dark] .brand span{background:var(--sun);color:var(--night)}
+.tabs{display:flex;gap:4px;align-self:stretch;overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;background:none;padding:0 11px;font-size:15px;color:var(--muted);box-shadow:inset 0 0 0 var(--ink);white-space:nowrap;min-height:44px}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px 0 var(--ink)}
+.tabs button:focus-visible{outline-offset:-3px}
+.tools{margin-left:auto;display:flex;gap:4px}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:50%;display:grid;place-items:center;font-size:18px}
 .ib:hover{background:var(--side)}
-.status{display:flex;gap:14px;align-items:center;font-size:14px;color:var(--muted)}
-.status b{color:var(--ink);font-variant-numeric:tabular-nums}
-.tabs{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;gap:2px;overflow-x:auto}
-.tabs button{border:0;background:none;padding:8px 12px 7px;font-size:14px;color:var(--link);border-bottom:2px solid transparent;white-space:nowrap}
-.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
-.notice{max-width:1180px;margin:10px auto 0;padding:8px 14px;border:1px solid var(--line2);background:var(--side);font-size:13px;color:var(--muted);border-radius:2px}
-main{max-width:1180px;margin:0 auto;padding:16px}
-.sheet{background:var(--page);border:1px solid var(--line2);padding:22px 28px 28px}
-@media(max-width:700px){.sheet{padding:16px 14px 20px}.status .lbl{display:none}.brand small{display:none}.topin{gap:8px;flex-wrap:wrap}.status{gap:9px;font-size:13px}.brand b{font-size:22px}.brand svg{width:36px;height:36px}}
-@media(max-width:480px){.status{order:3;width:100%;justify-content:space-between;padding-top:4px}}
+@media(max-width:760px){.topin{flex-wrap:wrap;padding:6px 14px 0;gap:0 12px}.tabs{order:3;width:calc(100% + 28px);margin:0 -14px;padding:0 6px}.brand{font-size:24px}.brand span{font-size:22px}}
+@media(max-width:400px){.tabs button{padding:0 9px;font-size:14px}}
+.notice{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;max-width:min(560px,calc(100vw - 28px));width:max-content;padding:11px 18px;background:var(--night);color:#fff;font-size:15px;border-radius:4px;box-shadow:0 8px 28px #0006}
+main{max-width:1180px;margin:0 auto;padding:20px}
+.sheet{background:var(--page);padding:26px 32px 34px}
+.ahead{margin-bottom:4px}
+.ahead h1{font-size:clamp(34px,5vw,52px)}
+.from{color:var(--muted);margin:4px 0 20px;max-width:65ch}
+h2.sec{font-size:25px;margin:30px 0 12px}
+@media(max-width:760px){main{padding:12px}.sheet{padding:16px 16px 24px}}
 html.embed main{padding:8px}
+
+/* buttons and chips */
+.btn{border:1.5px solid var(--line);background:var(--page);border-radius:4px;padding:8px 16px;min-height:44px;font-weight:600;font-size:15px;transition:background .15s,color .15s,border-color .15s}
+.btn:hover:not(:disabled){border-color:var(--ink);background:var(--side)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--page)}
+.btn.pri:hover:not(:disabled){background:var(--sun);border-color:var(--sun);color:var(--night)}
+.btn:disabled{opacity:.45}
+.btn .pt{font-style:normal;font-weight:400;color:var(--muted);margin-left:5px;font-variant-numeric:tabular-nums}
+.chip{border:1.5px solid var(--line2);background:var(--page);border-radius:99px;padding:6px 14px;font-size:15px;min-height:40px}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.chip small{font-size:13px;opacity:.7;margin-left:3px;font-variant-numeric:tabular-nums}
+.linkbtn{border:0;background:none;color:var(--link);padding:0;font-size:inherit;text-align:left}
+.linkbtn:hover{text-decoration:underline}
+.playrow{display:flex;gap:10px 14px;flex-wrap:wrap;margin-top:18px;align-items:center}
+
+/* bars: hidden, then wiped off to leave a highlighter mark */
+.rdx{display:inline-block;position:relative;background:var(--mark);padding:0 .15em;line-height:1.2}
+.rdx::after{content:"";position:absolute;inset:0;background:var(--bar);transform-origin:right;transition:transform .35s cubic-bezier(.7,0,.3,1)}
+.rdx:hover::after{transform:scaleX(0)}
+.rd{color:transparent;background:linear-gradient(var(--bar),var(--bar)) no-repeat right/100% 100%;user-select:none;-webkit-user-select:none;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 1px;transition:background-size .5s cubic-bezier(.7,0,.3,1),color .2s .2s}
+.rd.rv{background-color:var(--mark)}
+.rd.open{background-size:0% 100%;color:inherit;user-select:text;-webkit-user-select:text}
+
+/* posters */
+.pp{display:block;width:100%;height:auto;background:var(--side)}
+.pp-bar{transform-box:fill-box;transform-origin:right}
+.reveal .pp-bar.wipe{animation:wipe .55s cubic-bezier(.7,0,.3,1) calc(.25s + var(--i)*.13s) both}
+@keyframes wipe{to{transform:scaleX(0)}}
+.develop .pp{animation:develop .6s cubic-bezier(.3,0,.2,1)}
+@keyframes develop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 </style>
 <script src="lib/wiki.js"></script>
+<script src="lib/poster.js"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9H3Z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9H3Z"/><path d="m16.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M13 2c.6 4-4.8 6.2-4.8 10.4 0 1 .5 1.8 1 2.3-1.700-.2-2.900-1.500-3.100-3.200C4.800 13 4.200 14.600 4.200 16 4.200 19.900 7.700 22 12 22s7.800-2.300 7.800-6.800C19.800 9.500 14.500 8 13 2Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2.500a7.500 7.500 0 1 1 0 15 7.500 7.500 0 0 1 0-15ZM10.900 7v5.500l4 2.700 1.200-1.800-3-2V7h-2.200Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.700 7.200.8-5.400 4.900 1.500 7.200L12 17.900l-6.300 3.700 1.500-7.200L1.800 9.500 9 8.700 12 2Z"/></symbol>
+</svg>
 <header class="top">
   <div class="topin">
-    <button class="brand" id="brandBtn" aria-label="WikiPlotz home">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M6 32h52M32 3c-9 8-13 18-13 29s4 21 13 29M32 3c9 8 13 18 13 29s-4 21-13 29" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/><rect x="13" y="19" width="38" height="9" fill="currentColor"/><rect x="13" y="36" width="24" height="9" fill="currentColor"/></svg>
-      <span><b>WikiPlotz</b><small>The movie encyclopedia with the names blacked out</small></span>
-    </button>
+    <button class="brand" id="brandBtn" aria-label="WikiPlotz home">Wiki<span>Plotz</span></button>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <button data-view="home" class="on">Play</button>
+      <button data-view="game" class="hide" id="tabGame">Current film</button>
+      <button data-view="shelf">Collection</button>
+      <button data-view="board">Leaderboard</button>
+      <button data-view="rules">How to play</button>
+      <button data-view="admin" class="hide" id="tabAdmin">Admin</button>
+    </nav>
     <div class="tools">
-      <div class="status hide" id="statusBox">
-        <span><span class="lbl">Film </span><b id="stRound">1/10</b></span>
-        <span title="Score">★ <b id="stScore">0</b></span>
-        <span title="Streak" id="stStreakWrap" class="hide">🔥 <b id="stStreak">0</b></span>
-        <span title="Strikes left" id="stStrikes"></span>
-        <span title="Time left" id="stTimer" class="hide">⏱ <b id="stTime">1:00</b></span>
-      </div>
-      <button class="ib" id="soundBtn" aria-label="Toggle sound">🔊</button>
-      <button class="ib" id="themeBtn" aria-label="Toggle dark mode"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"/></svg></button>
+      <button class="ib" id="soundBtn" aria-label="Sound"></button>
+      <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
     </div>
   </div>
-  <nav class="tabs" id="tabs">
-    <button data-view="home" class="on">Main page</button>
-    <button data-view="game" class="hide" id="tabGame">Article</button>
-    <button data-view="board">Leaderboard</button>
-    <button data-view="rules">How to play</button>
-    <button data-view="admin" class="hide" id="tabAdmin">Admin</button>
-  </nav>
 </header>
-<div class="notice hide" id="notice"></div>
+<div class="notice hide" id="notice" role="status"></div>
 
 <main>
 <!-- ================= HOME ================= -->
 <style>
-.welcome{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:18px 22px;border:1px solid var(--line2);background:var(--side);margin-bottom:16px}
-.welcome h1{font-size:clamp(28px,4vw,40px)}
-.welcome p{margin:6px 0 0;color:var(--muted)}
-.rdx{display:inline-block;background:var(--bar);color:transparent;border-radius:1px;user-select:none;line-height:1.15}
-.homegrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:860px){.homegrid,.welcome{grid-template-columns:minmax(0,1fr)}}
-.box{border:1px solid var(--line2);background:var(--page)}
-.box>h2{font-size:19px;padding:6px 12px;border-bottom:1px solid var(--line2);background:var(--side);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.box>h2 small{font:13px var(--sans);color:var(--muted)}
-.boxin{padding:14px}
-.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.mode{border:1px solid var(--line2);background:var(--page);border-radius:3px;padding:12px;text-align:left;min-height:84px}
-.mode b{display:block;font:400 18px var(--serif)}
-.mode span{display:block;font-size:13px;color:var(--muted);line-height:1.4;margin-top:2px}
-.mode.on{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link);background:var(--chip)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
-.row label{font-size:13px;color:var(--muted);margin-right:2px}
-.chip{border:1px solid var(--line2);background:var(--page);border-radius:99px;padding:6px 13px;font-size:14px;min-height:36px}
-.chip.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
-.btn{border:1px solid var(--line);background:var(--side);border-radius:3px;padding:9px 16px;min-height:44px;font-weight:600;font-size:15px}
-.btn:hover{background:var(--line2)}
-.btn.pri{background:#3366cc;border-color:#3366cc;color:#fff}
-.btn.pri:hover{background:#2a4b8d}
-.btn:disabled{opacity:.45;cursor:default}
-.playrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
-.playrow .btn.pri{font-size:17px;padding:10px 26px}
-.featured{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-.slate{width:84px;height:84px;flex:none}
-.facts{margin:0;padding-left:18px}
-.facts li{margin:4px 0}
-.mini{width:100%;border-collapse:collapse;font-size:14px}
-.mini td{padding:4px 6px;border-bottom:1px solid var(--line2)}
+.wall{margin:-20px calc(50% - 50vw) 0;background:var(--wall);padding:20px 0 24px;display:flex;justify-content:center;gap:18px;overflow:hidden}
+.wall .w{flex:none;width:124px;box-shadow:0 1px 2px #0005,0 10px 20px -8px #0007;transition:transform .25s}
+.wall .w:hover{transform:translateY(-6px)}
+.wall .pp-bar{transition:transform .4s cubic-bezier(.7,0,.3,1) calc(var(--i)*.07s)}
+.wall .w:hover .pp-bar.wipe{transform:scaleX(0)}
+.homegrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 44px;align-items:start;padding-top:24px}
+.intro h1{font-size:clamp(40px,5.2vw,60px);line-height:.95;letter-spacing:-.005em}
+.intro p{margin:10px 0 0;font-size:17px;max-width:66ch}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.mode{border:1.5px solid var(--line2);background:var(--page);border-radius:4px;padding:12px 14px;text-align:left}
+.mode:hover{border-color:var(--ink)}
+.mode b{display:block;font:700 20px/1.1 var(--display);font-stretch:75%}
+.mode span{display:block;font-size:14px;color:var(--muted);line-height:1.4;margin-top:4px}
+.mode.on{background:var(--ink);border-color:var(--ink);color:var(--page)}
+.mode.on span{color:inherit;opacity:.8}
+.pickrow{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;margin-top:12px;align-items:baseline}
+.pickrow>div{display:flex;flex-wrap:wrap;gap:8px}
+.pickrow>span{font-size:15px;color:var(--muted)}
+#playBtn{font:700 23px/1 var(--display);font-stretch:75%;padding:12px 30px;min-height:54px}
+.aside{display:grid;gap:26px;align-content:start}
+.ticket{color-scheme:light;color:var(--night);background:var(--sun);display:grid;grid-template-columns:104px minmax(0,1fr);
+  mask:radial-gradient(circle 9px at 104px 0,#0000 96%,#000),radial-gradient(circle 9px at 104px 100%,#0000 96%,#000);mask-composite:intersect}
+.stub{display:grid;place-content:center;text-align:center;border-right:2px dashed #1b162066;margin:14px 0;font:700 19px/1 var(--display);font-stretch:75%}
+.stub b{display:block;font-size:62px;line-height:.92}
+.tbody{padding:18px 18px 18px 20px;font-size:15px;line-height:1.45}
+.tbody h2{font-size:27px;margin-bottom:4px}
+.tbody .muted{color:#4d4113}
+.tbody .linkbtn{color:var(--night);text-decoration:underline}
+.tbody .btn{margin-top:12px;background:var(--night);border-color:var(--night);color:#fff}
+.tbody .btn:hover:not(:disabled){background:#fff;border-color:#fff;color:var(--night)}
+.pane h2{font-size:25px;margin-bottom:8px}
+.pane p{margin:0}
+.figs{display:flex;gap:8px 30px;flex-wrap:wrap;margin:0}
+.figs div{display:flex;flex-direction:column-reverse}
+.figs dt{font-size:14px;color:var(--muted)}
+.figs dd{margin:0;font:700 38px/1 var(--display);font-stretch:75%}
+.erabars{display:grid;gap:7px;margin:16px 0;font-size:14px}
+.erabars div{display:grid;grid-template-columns:70px minmax(0,1fr) 44px;gap:10px;align-items:center}
+.erabars i{display:block;height:8px;background:var(--line2);border-radius:4px;overflow:hidden}
+.erabars i i{background:var(--link);height:100%;border-radius:4px}
+.erabars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px;margin:0;padding:0;list-style:none}
+.badges li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:13px;line-height:1.35;padding:5px 0;color:var(--muted)}
+.badges .ic{font-size:17px;margin-top:1px;fill:none;stroke:var(--line);stroke-width:1.6}
+.badges b{display:block;font-size:14px;font-weight:600}
+.badges li.on b{color:var(--ink)}
+.badges li.on .ic{fill:var(--sun);stroke:light-dark(#8a6b00,#ffd93b)}
+.mini{width:100%;border-collapse:collapse;font-size:15px}
+.mini td{padding:6px 0;border-bottom:1px solid var(--line2)}
 .mini td:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.muted{color:var(--muted)}
-.xp{height:8px;background:var(--line2);border-radius:9px;overflow:hidden;margin:6px 0 2px}
-.xp i{display:block;height:100%;background:#3366cc;width:0}
+@media(max-width:900px){.homegrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.wall{margin:-12px calc(50% - 50vw) 0;padding:16px 0 18px;gap:12px}.wall .w{width:86px}.homegrid{padding-top:20px}}
+#modeNote{display:none}
+@media(max-width:560px){.wall{padding:12px 0 14px}.wall .w{width:74px}.modes{gap:6px;margin-top:16px}.mode{padding:10px 8px;text-align:center}.mode b{font-size:18px}.mode span{display:none}#modeNote{display:block;margin:7px 0 0;font-size:14px;color:var(--muted)}#playBtn{width:100%}.pickrow{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
 <section id="v-home">
-  <div class="welcome">
-    <div>
-      <h1>Welcome to WikiPlotz,</h1>
-      <p>the game where <b id="hCount">200+</b> popular films have had their names <span class="rdx">blacked out</span>. Read the opening of each film's Wikipedia plot and name the movie.</p>
-    </div>
-    <svg class="slate" viewBox="0 0 84 84" aria-hidden="true"><rect x="6" y="26" width="72" height="50" rx="3" fill="var(--page)" stroke="var(--ink)" stroke-width="2.5"/><path d="M6 26 L74 10 L78 22 L10 38Z" fill="var(--ink)"/><path d="M20 23 L30 32 M38 19 L48 28 M56 15 L66 24" stroke="var(--page)" stroke-width="5"/><rect x="16" y="46" width="40" height="6" fill="var(--bar)"/><rect x="16" y="58" width="26" height="6" fill="var(--bar)"/><text x="62" y="67" font-family="Georgia,serif" font-size="22" fill="var(--ink)">?</text></svg>
-  </div>
+  <div class="wall" id="wall" aria-hidden="true"></div>
   <div class="homegrid">
-    <div class="box">
-      <h2>Play <small id="hSource"></small></h2>
-      <div class="boxin">
-        <div class="modes" id="modeBox"></div>
-        <div class="row" id="eraRow"><label>Era</label></div>
-        <div class="row" id="lenRow"><label>Films</label></div>
-        <div class="playrow"><button class="btn pri" id="playBtn">Start reading ▸</button><span class="muted" id="playNote"></span></div>
+    <div>
+      <div class="intro">
+        <h1>Read the plot. Name the film.</h1>
+        <p>You get the opening of a film's Wikipedia plot with every name <span class="rdx">blacked out</span>. Work out which of <b id="hCount">300</b> films it is, in as few sentences as you can.</p>
       </div>
+      <div class="modes" id="modeBox" role="group" aria-label="Game mode"></div>
+      <p id="modeNote"></p>
+      <div class="pickrow"><span id="eraLbl">Era</span><div id="eraRow" role="group" aria-labelledby="eraLbl"></div></div>
+      <div class="pickrow"><span id="lenLbl">Films</span><div id="lenRow" role="group" aria-labelledby="lenLbl"></div></div>
+      <div class="playrow"><button class="btn pri" id="playBtn">Start reading</button><button class="btn hide" id="resumeBtn">Back to your game</button></div>
     </div>
-    <div style="display:grid;gap:16px;align-content:start">
-      <div class="box">
-        <h2>Today's featured challenge <small id="dDate"></small></h2>
-        <div class="boxin featured">
-          <svg class="slate" viewBox="0 0 84 84" aria-hidden="true" style="width:64px;height:64px"><circle cx="42" cy="42" r="36" fill="var(--chip)" stroke="var(--link)" stroke-width="2"/><text x="42" y="54" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="var(--link)" id="dDay">1</text></svg>
-          <div><div id="dText">The same films for every player today. Play once for the leaderboard.</div>
-          <div class="playrow" style="margin-top:8px"><button class="btn" id="dailyBtn">Play the daily challenge</button></div></div>
-        </div>
+    <div class="aside">
+      <div class="ticket">
+        <div class="stub"><span id="dMon"></span><b id="dDay"></b></div>
+        <div class="tbody"><h2>Daily challenge</h2><div id="dText"></div><button class="btn" id="dailyBtn">Play today's films</button></div>
       </div>
-      <div class="box"><h2>Your record</h2><div class="boxin" id="recordBox"></div></div>
-      <div class="box hide" id="newsBox"><h2>Today's leaders</h2><div class="boxin" id="newsIn"></div></div>
+      <div class="pane hide" id="newsBox"><h2>Today's leaders</h2><div id="newsIn"></div></div>
+      <div class="pane"><h2>Your record</h2><div id="recordBox"></div></div>
     </div>
   </div>
 </section>
 
 <!-- ================= GAME ================= -->
 <style>
-.art{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px}
-@media(max-width:860px){.art{grid-template-columns:minmax(0,1fr)}.poster{display:none}.ibx .it{display:none}}
-.ahead{border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:4px}
-.ahead h1{font-size:clamp(26px,3.6vw,34px)}
-.from{font-size:13px;color:var(--muted);margin:2px 0 14px}
-.rd{background:var(--bar);color:transparent;border-radius:1px;user-select:none;-webkit-user-select:none;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 1px;transition:background .5s,color .5s}
-.rd.open{background:var(--mark);color:var(--ink);user-select:text}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;margin-top:10px}
-.badge{border:1px solid var(--line2);border-radius:3px;padding:6px 8px;font-size:12px;line-height:1.3;background:var(--side)}
-.badge b{display:block;font:400 14px var(--serif)}
-.badge.off{opacity:.42}
-.badge.on{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--page))}
-.erabars{display:grid;gap:5px;margin-top:10px;font-size:13px}
-.erabars div{display:grid;grid-template-columns:70px minmax(0,1fr) 44px;gap:8px;align-items:center}
-.erabars i{display:block;height:8px;background:var(--line2);border-radius:9px;overflow:hidden}
-.erabars i i{background:var(--good);height:100%}
-.erabars span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
-.plot h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:2px;margin:6px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
-.plot h2 small{font:13px var(--sans);color:var(--muted)}
-.plot p{margin:0 0 10px;font-size:17px;line-height:1.75}
+.hud{display:flex;align-items:center;gap:6px 20px;margin-bottom:22px;font-size:15px}
+.hud>span{white-space:nowrap;display:flex;align-items:center;gap:5px;color:var(--muted)}
+.hud b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.hud .score{position:relative;color:var(--ink);font:700 34px/1 var(--display);font-stretch:75%;gap:7px;min-width:44px;justify-content:flex-end}
+.hud .score small{font:400 15px var(--sans);color:var(--muted)}
+.hud .score b{font-weight:700}
+#stStreakWrap .ic{color:light-dark(#d9541e,#ff9a5c)}
+#stTimer.low b,#stTimer.low .ic{color:var(--bad)}
+.pips{display:flex;gap:4px}.pips i{width:9px;height:15px;background:var(--ink);border-radius:1px}.pips i.no{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+.dots{flex:1;display:flex;gap:3px;min-width:80px}
+.dots i{flex:1;height:8px;background:var(--line2);max-width:64px}
+.dots i.c{background:var(--good)}.dots i.h{background:var(--warn)}.dots i.x{background:var(--bad)}.dots i.s{background:var(--muted)}.dots i.cur{background:var(--ink)}
+.tbar{height:4px;background:var(--line2);margin:-14px 0 18px}.tbar i{display:block;height:100%;background:var(--ink);transition:width 1s linear}
+.tbar.low i{background:var(--bad)}
+.art{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:44px}
+.art article{display:flex;flex-direction:column}
+.art .ahead{border-bottom:1px solid var(--line);padding-bottom:6px}
+.art .ahead h1{font:400 clamp(28px,3.6vw,38px)/1.2 var(--serif)}
+.art .from{font-size:14px;margin:0 0 14px}
+.plot h2{font:400 25px/1.2 var(--serif);margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.plot h2 small{font:14px var(--sans);color:var(--muted)}
+.plot p{margin:0 0 6px;font:19px/1.72 var(--serif);max-width:68ch}
 .sent{animation:fadein .5s ease}
-@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
-.more{border:0;background:none;color:var(--link);padding:0 2px;font-size:15px;white-space:nowrap}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.more{border:0;background:none;color:var(--link);padding:0 2px;font:15px var(--sans);white-space:nowrap}
 .more:hover{text-decoration:underline}
-.ghost{display:block;height:12px;border-radius:2px;background:var(--line2);margin:9px 0}
-.src{font-size:13px;color:var(--muted);margin-top:14px;border-top:1px solid var(--line2);padding-top:8px}
-.ibx{border:1px solid var(--line);background:var(--side);font-size:14px;align-self:start;padding:4px}
-.ibx .it{font:600 16px/1.3 var(--sans);text-align:center;padding:8px 6px;background:var(--chip);margin-bottom:4px}
-.poster{aspect-ratio:3/2.1;background:var(--page);display:grid;place-items:center;border:1px solid var(--line2);margin:4px}
-.poster svg{width:58%}
-.irow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:7px 8px;border-top:1px solid var(--line2);align-items:center}
-.irow th,.irow .k{font-weight:700}
-.unlock{border:1px dashed var(--line);background:var(--page);border-radius:3px;padding:4px 8px;font-size:13px;color:var(--link);text-align:left;min-height:32px}
-.unlock:hover{border-style:solid}
-.unlock:disabled{color:var(--muted);cursor:default}
+.ghost{display:block;height:13px;background:var(--line2);margin:11px 0;opacity:.75}
+.src{font-size:14px;color:var(--muted);margin-top:18px}
 .guess{margin-top:18px;position:relative}
-.gbar{display:flex;border:1px solid var(--line);border-radius:3px;background:var(--page);overflow:hidden}
-.gbar input{flex:1;border:0;background:none;padding:11px 12px;font-size:16px;color:var(--ink);outline:none}
-.gbar .btn{border:0;border-left:1px solid var(--line);border-radius:0}
-.gbar:focus-within{border-color:var(--link);box-shadow:0 0 0 1px var(--link)}
+.gbar{display:flex;border:2px solid var(--ink);border-radius:4px;background:var(--page)}
+.gbar input{flex:1;border:0;background:none;padding:12px 14px;font-size:18px;color:var(--ink);outline:none}
+.gbar input::placeholder{color:var(--muted)}
+.gbar .btn{border:0;border-radius:0;padding:8px 24px;font-size:16px}
+.gbar:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 75%,transparent)}
 .gbar.err{animation:shake .35s;border-color:var(--bad)}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.ac{position:absolute;left:0;right:0;top:100%;background:var(--page);border:1px solid var(--line);border-top:0;z-index:5;max-height:280px;overflow:auto}
-.ac button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 12px;font-size:15px}
-.ac button.on,.ac button:hover{background:var(--chip)}
+.ac{position:absolute;left:0;right:0;top:54px;background:var(--page);border:2px solid var(--ink);z-index:5;max-height:300px;overflow:auto;box-shadow:0 12px 28px #0003}
+.ac button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;padding:9px 14px;font-size:16px}
+.ac button.on,.ac button:hover{background:var(--sun);color:var(--night)}
+.ac button.on small,.ac button:hover small{color:inherit}
 .ac small{color:var(--muted)}
-.gtools{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:6px}
-.linkbtn{border:0;background:none;color:var(--link);padding:0;font-size:13px}
+.gtools{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:8px}
+.gtools b{color:var(--ink)}
 .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
-@media(max-width:520px){.choices{grid-template-columns:minmax(0,1fr)}}
-.choices button{border:1px solid var(--line);background:var(--page);border-radius:3px;padding:10px 12px;text-align:left;min-height:48px;font-size:15px}
-.choices button:hover:not(:disabled){background:var(--chip)}
-.choices button.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--page))}
-.choices button.no{border-color:var(--bad);opacity:.6;text-decoration:line-through}
-.choices small{color:var(--muted);margin-left:6px}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.fb{margin-top:16px;border:1px solid var(--line2);border-left:4px solid var(--muted);padding:10px 14px;background:var(--side)}
-.fb.good{border-left-color:var(--good)}.fb.bad{border-left-color:var(--bad)}.fb.warn{border-left-color:var(--warn)}
-.fb b{font-family:var(--serif);font-size:19px;font-weight:400}
-.fb .sub{font-size:14px;color:var(--muted)}
-.next{margin-top:10px}
-.pop{position:fixed;left:50%;top:84px;transform:translateX(-50%);font:700 22px var(--sans);pointer-events:none;animation:pop 1s ease forwards;z-index:30}
-@keyframes pop{0%{opacity:0;transform:translate(-50%,8px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px)}}
-.dots{display:flex;gap:4px;flex-wrap:wrap;margin:-4px 0 12px}
-.dots i{width:12px;height:12px;border-radius:2px;background:var(--line2)}
-.dots i.c{background:var(--good)}.dots i.h{background:var(--warn)}.dots i.x{background:var(--bad)}.dots i.s{background:var(--muted)}.dots i.cur{outline:2px solid var(--link);outline-offset:1px}
-.tbar{height:3px;background:var(--line2);margin:-1px 0 10px}.tbar i{display:block;height:100%;background:var(--link);transition:width 1s linear}
-.tbar.low i{background:var(--bad)}
+.choices button{border:1.5px solid var(--line);background:var(--page);border-radius:4px;padding:10px 14px;text-align:left;min-height:50px;font-size:16px;display:flex;gap:10px;align-items:baseline}
+.choices button span{color:var(--muted);font-variant-numeric:tabular-nums}
+.choices button:hover:not(:disabled){border-color:var(--ink);background:var(--side)}
+.choices button.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--page));font-weight:600}
+.choices button.no{border-color:var(--bad);opacity:.65;text-decoration:line-through}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#endBtn{margin-left:auto;border-color:transparent;font-weight:400;background:none;color:var(--muted)}
+#endBtn:hover{color:var(--ink);border-color:var(--line)}
+.fb{margin-top:16px;padding:12px 16px;background:var(--side);animation:fadein .3s}
+.fb b{display:block;font:700 22px/1.15 var(--display);font-stretch:75%}
+.fb .sub{font-size:15px;color:var(--muted)}
+.fb.bad b{color:var(--bad)}
+.done #fbBox{order:-1}
+.done .fb{margin:0 0 22px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;align-items:center}
+.done .fb b{font-size:clamp(26px,3.4vw,36px);color:inherit}
+.done .fb.good{background:var(--sun);color:var(--night)}.done .fb.good .sub{color:#4d4113}
+.done .fb.good .btn{background:var(--night);border-color:var(--night);color:#fff}
+.done .fb.good .btn:hover{background:#fff;border-color:#fff;color:var(--night)}
+.done .fb>*{grid-column:1}.done .fb .next{grid-column:2;grid-row:1/span 3}
+.pop{position:absolute;right:0;top:100%;font:700 24px/1 var(--display);font-stretch:75%;pointer-events:none;animation:pop 1.1s ease forwards;z-index:30}
+@keyframes pop{0%{opacity:0;transform:translateY(-6px)}20%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+.ibx{align-self:start}
+.poster{background:var(--sun);box-shadow:0 1px 2px #0004,0 14px 28px -12px #0007}
+.irow{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line2);align-items:center;font-size:15px;min-height:46px}
+.irow .k{color:var(--muted);font-size:14px}
+.irow b{font-weight:600}
+.clues{margin-top:14px}
+.lock{display:block;height:12px;background:var(--line2);width:60%}
+.unlock{border:1.5px solid var(--line);background:var(--page);border-radius:4px;padding:3px 10px;font-size:14px;text-align:left;min-height:32px}
+.unlock:hover{background:var(--sun);border-color:var(--sun);color:var(--night)}
+@media(max-width:860px){
+  .art{display:flex;flex-direction:column;gap:18px}
+  .ibx{order:-1;align-self:stretch;display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:start}
+  .clues{margin-top:-4px}.irow{min-height:34px;padding:4px 0;grid-template-columns:78px minmax(0,1fr)}.unlock{min-height:30px}
+  .art .ahead h1{font-size:26px}
+}
+@media(max-width:760px){
+  .hud{flex-wrap:wrap;margin-bottom:14px;gap:8px 16px}.dots{order:5;flex-basis:100%}.hud .score{margin-left:auto;font-size:28px}
+  .plot p{font-size:18px;line-height:1.65}
+  .choices{grid-template-columns:minmax(0,1fr)}
+  .acts{display:grid;grid-template-columns:1fr 1fr}.acts .btn{padding:8px 10px}#endBtn{margin:0}
+  .done .fb{grid-template-columns:minmax(0,1fr)}.done .fb .next{grid-column:1;grid-row:auto;margin-top:10px}.done .fb .btn{width:100%}
+}
 </style>
 <section id="v-game" class="hide">
   <div class="sheet">
-    <div class="dots" id="dots"></div>
+    <div class="hud" id="statusBox">
+      <span>Film <b id="stRound">1 of 10</b></span>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <span id="stStreakWrap" class="hide"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg><b id="stStreak">0</b> in a row</span>
+      <span id="stStrikes"></span>
+      <span id="stTimer" class="hide"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><b id="stTime">1:00</b></span>
+      <span class="score" id="scoreWrap"><b id="stScore">0</b><small>points</small></span>
+    </div>
     <div class="tbar hide" id="tbar"><i id="tfill"></i></div>
     <div class="art">
-      <article>
+      <article id="artBox">
         <div class="ahead"><h1 id="aTitle"></h1></div>
-        <div class="from" id="aFrom">From Wikipedia, the free encyclopedia · names blacked out</div>
+        <div class="from" id="aFrom">From Wikipedia, the free encyclopedia, with the names blacked out</div>
         <div class="plot">
           <h2>Plot <small id="sentInfo"></small></h2>
           <div id="plotBox"></div>
         </div>
         <div id="answerArea">
           <div class="guess" id="guessWrap">
-            <div class="gbar" id="gbar"><input id="gIn" type="text" placeholder="Name the film…" autocomplete="off" spellcheck="false" aria-label="Your guess"><button class="btn pri" id="gBtn">Guess</button></div>
-            <div class="ac hide" id="acBox" role="listbox"></div>
-            <div class="gtools"><span id="strikeText"></span><button class="linkbtn" id="acToggle"></button></div>
+            <div class="gbar" id="gbar"><input id="gIn" type="text" placeholder="Name the film" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your guess" enterkeyhint="go"><button class="btn pri" id="gBtn">Guess</button></div>
+            <div class="ac hide" id="acBox" role="listbox" aria-label="Matching titles"></div>
           </div>
           <div class="choices hide" id="choiceBox"></div>
+          <div class="gtools"><span id="strikeText"></span><button class="linkbtn" id="acToggle"></button></div>
           <div class="acts">
             <button class="btn" id="moreBtn">Keep reading</button>
             <button class="btn" id="hintBtn">Unlock a clue</button>
-            <button class="btn hide" id="timeBtn">+10 seconds</button>
+            <button class="btn hide" id="timeBtn">Add 10 seconds</button>
             <button class="btn" id="skipBtn">Skip</button>
             <button class="btn" id="endBtn">End game</button>
           </div>
@@ -260,35 +344,63 @@ html.embed main{padding:8px}
         <div id="fbBox" aria-live="polite"></div>
         <div class="src" id="srcLine"></div>
       </article>
-      <aside class="ibx" id="infobox"></aside>
+      <aside class="ibx" id="infobox" aria-label="Clues"></aside>
     </div>
   </div>
 </section>
 
 <!-- ================= RESULTS ================= -->
 <style>
-.wt{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
-.wt th,.wt td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-.wt th{background:var(--side)}
-.wt td.n{text-align:right;font-variant-numeric:tabular-nums}
+.wt{width:100%;border-collapse:collapse;font-size:15px}
+.wt th,.wt td{border-bottom:1px solid var(--line2);padding:9px 12px 9px 0;text-align:left;vertical-align:top}
+.wt th{font-weight:400;color:var(--muted);font-size:14px;border-bottom-color:var(--line)}
+.wt .n{text-align:right;font-variant-numeric:tabular-nums;padding-right:16px}
+.wt th.n:first-child,.wt thead~tbody td.n:first-child{width:4.5em;text-align:left}
 .scroll{overflow-x:auto}
-.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
-.big div{border:1px solid var(--line2);background:var(--side);padding:10px;text-align:center}
-.big b{display:block;font:400 30px var(--serif)}
-.big span{font-size:13px;color:var(--muted)}
-.lbform{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
-.lbform input{border:1px solid var(--line);border-radius:3px;padding:9px 10px;font-size:16px;background:var(--page);color:var(--ink);min-height:44px;width:200px}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:6px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0 2px 7.5em;position:relative}.stack td::before{content:attr(data-l);position:absolute;left:0;width:7em;color:var(--muted);font-size:13px}.wt.stack{border:0}}
+.rhead{display:flex;flex-wrap:wrap;gap:18px 48px;align-items:end;justify-content:space-between}
+.rhead .figs dd{font-size:46px}
+.rwall{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:26px 22px;margin-top:30px}
+.rwall figure{margin:0}
+.rwall .pp{box-shadow:0 1px 2px #0004,0 12px 22px -12px #0007}
+.rwall .lost .pp{filter:grayscale(1);opacity:.7}
+.rwall figcaption{margin-top:9px;font-size:14px;line-height:1.4;color:var(--muted)}
+.rwall figcaption b{display:block;font-size:15px;color:var(--ink)}
+.rwall figcaption b::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--c)}
+.pv{background:var(--side);padding:16px 18px}
+.lbform{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.lbform input{border:1.5px solid var(--line);border-radius:4px;padding:9px 12px;font-size:16px;background:var(--page);color:var(--ink);min-height:44px;width:210px}
+#lbArea:not(:empty){margin-top:26px}
+@media(max-width:560px){.rwall{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}}
 </style>
 <section id="v-results" class="hide">
   <div class="sheet">
-    <div class="ahead"><h1 id="rTitle">Results</h1></div>
-    <div class="from" id="rFrom"></div>
-    <div class="big" id="rBig"></div>
-    <div class="playrow"><button class="btn pri" id="againBtn">Play again</button><button class="btn" id="shareBtn">Copy result</button><button class="btn" id="homeBtn">Main page</button></div>
+    <div class="rhead">
+      <div><div class="ahead"><h1 id="rTitle">Results</h1></div><div class="from" id="rFrom" style="margin-bottom:0"></div></div>
+      <dl class="figs" id="rBig"></dl>
+    </div>
+    <div class="playrow"><button class="btn pri" id="againBtn">Play again</button><button class="btn" id="shareBtn">Copy result</button><button class="btn" id="homeBtn">Change settings</button></div>
     <div id="lbArea"></div>
-    <h2 style="font-size:22px;margin-top:22px;border-bottom:1px solid var(--line)">Films in this game</h2>
-    <div class="scroll"><table class="wt stack" id="rTable"></table></div>
+    <div class="rwall" id="rWall"></div>
+  </div>
+</section>
+
+<!-- ================= COLLECTION ================= -->
+<style>
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px}
+.shelf a{display:block;box-shadow:0 1px 2px #0004,0 10px 18px -10px #0007;transition:transform .2s}
+.shelf a:hover{transform:translateY(-4px)}
+.era{margin-top:34px}
+.era h2{font-size:28px;display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+.era h2 small{font:400 15px var(--sans);color:var(--muted)}
+.blanks{display:flex;flex-wrap:wrap;gap:4px;margin-top:16px}
+.blanks i{width:16px;height:24px;background:var(--line2)}
+@media(max-width:560px){.shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+</style>
+<section id="v-shelf" class="hide">
+  <div class="sheet">
+    <div class="ahead"><h1>Your collection</h1></div>
+    <div class="from" id="shelfFrom"></div>
+    <div id="shelfBox"></div>
   </div>
 </section>
 
@@ -296,22 +408,36 @@ html.embed main{padding:8px}
 <section id="v-board" class="hide">
   <div class="sheet">
     <div class="ahead"><h1>Leaderboard</h1></div>
-    <div class="from">Daily challenge scores and the films players find hardest</div>
+    <div class="from">Today's daily challenge, and the films players find hardest.</div>
     <div id="boardBox"></div>
   </div>
 </section>
 
 <!-- ================= RULES ================= -->
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:22px 0 0;max-width:820px}
+.steps figure{margin:0}
+.steps figcaption{font-size:15px;line-height:1.45;margin-top:10px;color:var(--muted)}
+.steps b{display:block;color:var(--ink)}
+.prose{max-width:68ch}
+kbd{font:600 13px var(--sans);border:1.5px solid var(--line);border-radius:4px;padding:1px 7px;background:var(--side);white-space:nowrap}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 18px;margin:0}
+.keys dt,.keys dd{margin:0}
+.rcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+@media(max-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.rcols{grid-template-columns:minmax(0,1fr)}}
+</style>
 <section id="v-rules" class="hide">
-  <div class="sheet" style="max-width:860px">
+  <div class="sheet">
     <div class="ahead"><h1>How to play</h1></div>
-    <div class="from">Help page</div>
     <div id="rulesBox"></div>
   </div>
 </section>
 
 <!-- ================= ADMIN ================= -->
 <style>
+.box{border:1px solid var(--line2);background:var(--page)}
+.box>h2{font-size:21px;padding:12px 16px 0}
+.boxin{padding:12px 16px 16px}
 .adm{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px}
 @media(max-width:860px){.adm{grid-template-columns:minmax(0,1fr)}}
 .alist{border:1px solid var(--line2);max-height:70vh;overflow:auto}
@@ -319,15 +445,15 @@ html.embed main{padding:8px}
 .alist button.on{background:var(--chip)}
 .alist small{color:var(--muted)}
 .fld{display:grid;gap:4px;margin-bottom:10px}
-.fld label{font-size:13px;font-weight:600}
-.fld input,.fld textarea,.fld select,.ain{border:1px solid var(--line);border-radius:3px;padding:8px 9px;font:15px var(--sans);background:var(--page);color:var(--ink);width:100%}
+.fld label{font-size:14px;font-weight:600}
+.fld input,.fld textarea,.fld select,.ain{border:1.5px solid var(--line);border-radius:4px;padding:8px 10px;font:15px var(--sans);background:var(--page);color:var(--ink);width:100%}
 .fld textarea{min-height:80px;resize:vertical}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:600px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
-.pv{border:1px solid var(--line2);background:var(--side);padding:10px 12px;font-size:15px;margin-top:8px}
+#fPv .pv{font-size:15px;margin-top:12px}
 .tagbtn{border:1px solid var(--line);background:var(--page);border-radius:99px;padding:2px 10px;font-size:13px;margin:2px}
-.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
 .log{font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--side);border:1px solid var(--line2);padding:8px;max-height:220px;overflow:auto;white-space:pre-wrap}
 </style>
 <section id="v-admin" class="hide">
@@ -335,10 +461,10 @@ html.embed main{padding:8px}
     <div class="ahead"><h1>Admin console</h1></div>
     <div class="from" id="admFrom"></div>
     <div class="subtabs" id="admTabs"><button class="chip on" data-p="movies">Movies</button><button class="chip" data-p="settings">Settings</button><button class="chip" data-p="tools">Tools</button></div>
-    <div id="admKeyRow" class="hide pv" style="margin-bottom:12px">This site needs your admin key to save. <input class="ain" id="admKey" type="password" placeholder="Admin key" style="max-width:260px;display:inline-block"> <button class="btn" id="admKeyBtn">Unlock</button> <span id="admKeyMsg" class="muted"></span></div>
+    <div id="admKeyRow" class="hide pv" style="margin-bottom:12px">This site needs your admin key to save. <input class="ain" id="admKey" type="password" placeholder="Admin key" aria-label="Admin key" style="max-width:260px;display:inline-block"> <button class="btn" id="admKeyBtn">Unlock</button> <span id="admKeyMsg" class="muted"></span></div>
     <div id="p-movies">
       <div class="adm">
-        <div><input class="ain" id="aSearch" placeholder="Search 0 films" style="margin-bottom:8px"><button class="btn" id="aNew" style="width:100%;margin-bottom:8px">+ Add a film</button><div class="alist" id="aList"></div></div>
+        <div><input class="ain" id="aSearch" placeholder="Search 0 films" aria-label="Search films" style="margin-bottom:8px"><button class="btn" id="aNew" style="width:100%;margin-bottom:8px">Add a film</button><div class="alist" id="aList"></div></div>
         <div id="aForm"><p class="muted">Pick a film to edit, or add a new one.</p></div>
       </div>
     </div>
@@ -352,7 +478,7 @@ html.embed main{padding:8px}
 {
 "use strict";
 const EMBED = /*EMBED*/null;
-const W = window.WikiCore;
+const W = window.WikiCore, POSTER = window.WikiPoster;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = {
@@ -360,6 +486,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
+const icon = id => `<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const ADMIN = /[?&]admin(=|&|$)/.test(location.search);
 const DEFAULTS = { timer: 60, strikes: 3, streakBonus: 2, autocomplete: true, dailyCount: 10, points: { correct: 10, wrong: -2, skip: -7, hint: -2, more: -2, time: -2 } };
 const localDate = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -460,28 +587,30 @@ function lev(a, b) {
   }
   return v[b.length];
 }
+// Numbers have to be right: "Toy Story" and "Shrek 2" are different films, not typos of each other.
+const digits = s => (s.match(/\d+/g) || []).join(" ");
 function isMatch(guess, m) {
   const g = nrm(guess); if (!g) return false;
-  for (const t of [m.title, ...(m.altTitles || [])]) {
-    const n = nrm(t);
-    if (g === n) return true;
-    const sub = nrm(t.split(":")[0]);                       // "Ace Ventura" for "Ace Ventura: Pet Detective"
+  const names = [m.title, ...(m.altTitles || [])];
+  if (names.some(t => g === nrm(t))) return true;
+  if (Data.movies.some(x => x.id !== m.id && nrm(x.title) === g)) return false;     // exactly another film's title
+  return names.some(t => {
+    const n = nrm(t), sub = nrm(t.split(":")[0]);                       // "Ace Ventura" for "Ace Ventura: Pet Detective"
     if (sub.length >= 5 && g === sub) return true;
-    if (n.length >= 5 && lev(g, n) <= Math.max(1, Math.floor(n.length * .15))) return true;
-  }
-  return false;
+    return n.length >= 5 && digits(g) === digits(n) && lev(g, n) <= Math.max(1, Math.floor(n.length * .15));
+  });
 }
 
 function nearMiss(guess, m) {
-  const g = nrm(guess); if (g.length < 4) return false;
+  const g = nrm(guess); if (g.length < 4 || Data.movies.some(x => x.id !== m.id && nrm(x.title) === g)) return false;
   return [m.title, ...(m.altTitles || [])].some(t => { const n = nrm(t); return n.length >= 5 && lev(g, n) <= Math.max(2, Math.floor(n.length * .3)); });
 }
 
 /* ===================== game ===================== */
 const MODES = [
-  { id: "classic", name: "Classic", desc: "Type the title. Three strikes per film." },
-  { id: "timed", name: "Against the clock", desc: "Classic rules with a countdown on every film." },
-  { id: "choice", name: "Multiple choice", desc: "Pick from six titles. Easier, same scoring." }
+  { id: "classic", name: "Classic", desc: "Type the title. Three guesses per film." },
+  { id: "timed", name: "Against the clock", desc: "Classic, with a countdown on every film." },
+  { id: "choice", name: "Multiple choice", desc: "Pick from six titles. Two tries per film." }
 ];
 const ERAS = [["all", "All eras"], ["1970s", "Late '70s"], ["1980s", "'80s"], ["1990s", "'90s"], ["2000s", "2000s"]];
 const LENS = [5, 10, 20, 50];
@@ -504,10 +633,9 @@ function startGame(daily) {
     pool = shuffle(Data.movies.filter(m => pick.era === "all" || m.decade === pick.era)).slice(0, pick.len);
   }
   if (!pool.length) return toast("No films in that era yet");
-  G = { daily: !!daily, mode, queue: pool, idx: -1, score: 0, streak: 0, results: [], date: localDate() };
+  G = { daily: !!daily, mode, queue: pool, size: pool.length, idx: -1, score: 0, streak: 0, results: [], date: localDate() };
   $("tabGame").classList.remove("hide");
   show("game");
-  $("statusBox").classList.remove("hide");
   nextRound();
 }
 
@@ -516,12 +644,13 @@ async function nextRound() {
   G.idx++;
   if (G.idx >= G.queue.length) return finish();
   const m = G.queue[G.idx];
-  G.r = { m, revealed: 1, hints: 0, strikes: 0, wrong: [], done: false, timeBought: false, plot: null };
+  G.r = { m, revealed: 1, hints: 0, strikes: 0, wrong: [], done: false, timeBought: false, plot: null, spent: 0 };
+  $("artBox").classList.remove("done"); $("infobox").classList.remove("reveal", "develop");
   renderDots(); renderStatus();
   $("fbBox").innerHTML = ""; $("srcLine").textContent = "";
-  $("aTitle").innerHTML = `<span class="rd" aria-hidden="true">${esc(m.title)}</span><span class="sr">Mystery film</span>`;
+  $("aTitle").innerHTML = `<span class="rd" aria-hidden="true">${mask(m.title)}</span><span class="sr">Mystery film</span>`;
   $("plotBox").innerHTML = '<span class="ghost" style="width:96%"></span><span class="ghost" style="width:88%"></span><span class="ghost" style="width:60%"></span>';
-  $("sentInfo").textContent = "Loading the article…";
+  $("sentInfo").textContent = "Loading the article";
   $("answerArea").classList.add("hide");
   renderInfobox();
   const plot = await Data.plot(m);
@@ -535,37 +664,39 @@ async function nextRound() {
   sfx.page();
 }
 
+// Stand-in letters under a bar, so the answer can't be found with Ctrl+F, copy and paste or a screen reader.
+const mask = s => esc(String(s).replace(/[^\s\-–]/g, "n"));
 function segsHTML(sentence, open) {
   return W.redact(sentence, G.r.R).map(s => s.r !== undefined
-    ? (open ? `<span class="rd">${esc(s.r)}</span>` : `<span class="rd" aria-hidden="true">${esc(s.r)}</span><span class="sr">(blacked out)</span>`) + esc(s.s || "") : esc(s.t)).join("");
+    ? (open ? `<span class="rd rv">${esc(s.r)}</span>` : `<span class="rd" aria-hidden="true">${mask(s.r)}</span><span class="sr">(blacked out)</span>`) + esc(s.s || "") : esc(s.t)).join("");
 }
 function renderPlot(animLast) {
   const r = G.r, p = r.plot, total = p.sentences.length, open = r.done;
   const shown = open ? total : Math.min(r.revealed, total);
   let html = "<p>";
   for (let i = 0; i < shown; i++) html += `<span class="${animLast && i === shown - 1 && !open ? "sent" : ""}">${segsHTML(p.sentences[i], open)}</span> `;
-  if (!open && shown < total) html += `<button class="more" id="moreInline">[keep reading ${fmtPts(Data.settings.points.more)}]</button>`;
+  if (!open && shown < total) html += `<button class="more" id="moreInline">keep reading</button>`;
   html += "</p>";
-  if (!open && shown < total) html += `<span class="ghost" style="width:${70 + (shown * 7) % 25}%;opacity:.6"></span>`;
+  if (!open && shown < total) html += `<span class="ghost" style="width:${70 + (shown * 7) % 25}%"></span>`;
   $("plotBox").innerHTML = html;
   $("sentInfo").textContent = open ? `${total} sentence${total === 1 ? "" : "s"}` : `sentence ${shown} of ${total}`;
   const mi = $("moreInline"); if (mi) mi.onclick = morePlot;
   $("moreBtn").disabled = open || shown >= total;
-  $("moreBtn").textContent = shown >= total ? "No more plot" : `Keep reading (${fmtPts(Data.settings.points.more)})`;
+  $("moreBtn").innerHTML = shown >= total ? "No more plot" : "Keep reading" + cost("more");
   const wiki = p.source === "wikipedia";
-  $("aFrom").textContent = wiki ? "From Wikipedia, the free encyclopedia · names blacked out" : "Written summary · Wikipedia could not be reached";
+  $("aFrom").textContent = wiki ? (open ? "From Wikipedia, the free encyclopedia" : "From Wikipedia, the free encyclopedia, with the names blacked out") : "Written summary, because Wikipedia could not be reached";
   if (open) {
-    $("aTitle").innerHTML = `<span class="rd">${esc(r.m.title)}</span>`;
+    $("aTitle").innerHTML = `<span class="rd rv">${esc(r.m.title)}</span>`;
     if (!r.unveiled) {
       r.unveiled = true;
-      const bars = [...document.querySelectorAll("#plotBox .rd"), $("aTitle").querySelector(".rd")];
+      const bars = [$("aTitle").querySelector(".rd"), ...document.querySelectorAll("#plotBox .rd")];
       requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach((e, i) => { e.style.transitionDelay = Math.min(i * 70, 1400) + "ms"; e.classList.add("open"); })));
     } else document.querySelectorAll("#plotBox .rd, #aTitle .rd").forEach(e => e.classList.add("open"));
     $("srcLine").innerHTML = wiki
-      ? `Plot text from the Wikipedia article <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.article)}</a>, available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. <a href="${esc(p.url)}" target="_blank" rel="noopener">Read the full article ↗</a>`
-      : `Written summary used because Wikipedia could not be reached. <a href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(r.m.title + " " + r.m.year + " film")}" target="_blank" rel="noopener">Find the article on Wikipedia ↗</a>`;
+      ? `Plot text from the Wikipedia article <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.article)}</a>, available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. <a href="${esc(p.url)}" target="_blank" rel="noopener">Read the full article</a>`
+      : `Written summary used because Wikipedia could not be reached. <a href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(r.m.title + " " + r.m.year + " film")}" target="_blank" rel="noopener">Find the article on Wikipedia</a>`;
   } else {
-    $("srcLine").textContent = wiki ? "Opening of the article's Plot section, via Wikipedia (CC BY-SA 4.0). The source link appears once the film is revealed." : "";
+    $("srcLine").textContent = wiki ? "Text from Wikipedia, CC BY-SA 4.0. The link to the article appears once the film is revealed." : "";
   }
 }
 
@@ -579,23 +710,18 @@ function availableClues() { const r = G.r; return CLUES.filter(c => c.val(r.m, r
 function renderInfobox() {
   const r = G && G.r; if (!r) return;
   const m = r.m, open = r.done, list = r.plot ? availableClues() : CLUES.slice(0, 3);
-  let h = `<div class="it">${open ? esc(m.title) : `<span class="rd" aria-hidden="true">${esc(m.title)}</span><span class="sr">Mystery film</span>`}</div>`;
-  h += `<div class="poster">${open ? `<svg viewBox="0 0 100 70" aria-hidden="true"><rect x="2" y="2" width="96" height="66" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><text x="50" y="44" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="currentColor">${esc(m.year)}</text></svg>` :
-    `<svg viewBox="0 0 100 70" aria-hidden="true"><rect x="2" y="2" width="96" height="66" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>${[8, 22, 36, 50].map(y => `<rect x="6" y="${y}" width="6" height="8" fill="currentColor" opacity=".5"/><rect x="88" y="${y}" width="6" height="8" fill="currentColor" opacity=".5"/>`).join("")}<text x="50" y="47" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="currentColor">?</text></svg>`}</div>`;
-  const nextIdx = r.hints;
+  const knows = k => open || list.findIndex(c => c.k === k) < r.hints && list.some(c => c.k === k);
+  let h = `<div class="poster">${POSTER.svg(m, { genre: knows("genre"), year: knows("year"), director: knows("director"), title: open, wipe: open })}</div><div class="clues">`;
   list.forEach((c, i) => {
-    const shown = open || i < r.hints;
-    const v = shown ? esc(c.val(m, r.plot) || "") : (i === nextIdx && r.plot && !open
-      ? `<button class="unlock" data-clue="${i}">Unlock (${fmtPts(Data.settings.points.hint)})</button>`
-      : `<span class="muted">Locked</span>`);
-    h += `<div class="irow"><span class="k">${c.label}</span><span>${v}</span></div>`;
+    const v = open || i < r.hints ? `<b>${esc(c.val(m, r.plot) || "")}</b>` : i === r.hints && r.plot
+      ? `<span><button class="unlock" data-clue="${i}">Unlock</button></span>` : '<span class="lock"></span><span class="sr">Locked</span>';
+    h += `<div class="irow"><span class="k">${c.label}</span>${v}</div>`;
   });
-  if (open && r.plot && r.plot.url) h += `<div class="irow"><span class="k">Article</span><a href="${esc(r.plot.url)}" target="_blank" rel="noopener">${esc(r.plot.article)}</a></div>`;
-  $("infobox").innerHTML = h;
+  $("infobox").innerHTML = h + "</div>";
   $("infobox").querySelectorAll("[data-clue]").forEach(b => b.onclick = useHint);
   const more = r.plot && !open && r.hints < list.length;
   $("hintBtn").disabled = !more;
-  $("hintBtn").textContent = more ? `Unlock a clue (${fmtPts(Data.settings.points.hint)})` : "No clues left";
+  $("hintBtn").innerHTML = more ? "Unlock a clue" + cost("hint") : "No clues left";
 }
 
 function renderAnswer() {
@@ -603,55 +729,67 @@ function renderAnswer() {
   $("guessWrap").classList.toggle("hide", choice);
   $("choiceBox").classList.toggle("hide", !choice);
   $("timeBtn").classList.toggle("hide", G.mode !== "timed");
-  $("timeBtn").textContent = `+10 seconds (${fmtPts(Data.settings.points.time)})`;
-  $("skipBtn").textContent = `Skip (${fmtPts(Data.settings.points.skip)})`;
+  $("timeBtn").innerHTML = "Add 10 seconds" + cost("time");
+  $("skipBtn").innerHTML = "Skip" + cost("skip");
   if (choice) {
     const m = G.r.m;
     const same = Data.movies.filter(x => x.id !== m.id && (x.decade === m.decade || x.genre === m.genre));
     const others = shuffle(same.length >= 5 ? same : Data.movies.filter(x => x.id !== m.id)).slice(0, 5);
     G.r.choices = shuffle([m, ...others]);
-    $("choiceBox").innerHTML = G.r.choices.map((x, i) => `<button data-i="${i}"><b>${i + 1}.</b> ${esc(x.title)}</button>`).join("");
+    $("choiceBox").innerHTML = G.r.choices.map((x, i) => `<button data-i="${i}"><span>${i + 1}</span> ${esc(x.title)}</button>`).join("");
     $("choiceBox").querySelectorAll("button").forEach(b => b.onclick = () => choose(+b.dataset.i));
   } else {
     const inp = $("gIn"); inp.value = ""; $("gbar").classList.remove("err"); hideAc();
-    renderStrikes(); updateAcToggle();
+    updateAcToggle();
     if (!matchMedia("(pointer:coarse)").matches) inp.focus();
   }
-  setActs(true);
+  $("acToggle").classList.toggle("hide", choice);
+  document.querySelector("#v-game .gtools").classList.remove("hide");
+  renderStrikes(); setActs(true);
+}
+const maxStrikes = () => G.mode === "choice" ? 2 : Data.settings.strikes;
+function worth() {                                                     // what naming the film now would add, after costs
+  const S = Data.settings, streak = G.streak ? Math.min(10, S.streakBonus * G.streak) : 0;
+  return S.points.correct + streak + G.r.spent;
 }
 function renderStrikes() {
-  const S = Data.settings, left = S.strikes - G.r.strikes;
-  $("strikeText").textContent = G.mode === "choice" ? "" : `${left} ${left === 1 ? "guess" : "guesses"} left · Enter to guess`;
-  $("stStrikes").innerHTML = G.mode === "choice" ? "" : "♥".repeat(Math.max(0, left)) + `<span style="opacity:.3">${"♥".repeat(Math.max(0, G.r.strikes))}</span>`;
+  const left = Math.max(0, maxStrikes() - G.r.strikes), w = worth();
+  $("strikeText").innerHTML = `${left} ${G.mode === "choice" ? (left === 1 ? "try" : "tries") : left === 1 ? "guess" : "guesses"} left. Name it now for <b>${fmtPts(w)}</b> ${Math.abs(w) === 1 ? "point" : "points"}.`;
+  $("stStrikes").innerHTML = `<span class="sr">${left} guesses left</span><span class="pips" aria-hidden="true" title="Guesses left">${'<i></i>'.repeat(left)}${'<i class="no"></i>'.repeat(Math.min(G.r.strikes, maxStrikes()))}</span>`;
 }
 function setActs(on) { ["moreBtn", "hintBtn", "timeBtn", "skipBtn"].forEach(id => $(id).classList.toggle("hide", !on || (id === "timeBtn" && G.mode !== "timed"))); }
 function renderDots() {
   $("dots").innerHTML = G.queue.map((_, i) => {
     const r = G.results[i];
     const c = r ? (r.result === "correct" ? (r.helped ? "h" : "c") : r.result === "failed" ? "x" : "s") : "";
-    return `<i class="${c}${i === G.idx ? " cur" : ""}" title="Film ${i + 1}"></i>`;
+    return `<i class="${c || (i === G.idx ? "cur" : "")}"></i>`;
   }).join("");
 }
 function renderStatus() {
-  $("stRound").textContent = `${Math.min(G.idx + 1, G.queue.length)}/${G.queue.length}`;
-  $("stScore").textContent = G.score;
+  $("stRound").textContent = `${Math.min(G.idx + 1, G.queue.length)} of ${G.queue.length}`;
+  $("stScore").textContent = minus(G.score);
   $("stStreak").textContent = G.streak; $("stStreakWrap").classList.toggle("hide", G.streak < 2);
 }
-const fmtPts = n => (n > 0 ? "+" : "") + n;
-function addScore(n) {
+const minus = n => String(n).replace("-", "−");
+const fmtPts = n => (n > 0 ? "+" : "") + minus(n);
+const cost = k => `<i class="pt">${fmtPts(Data.settings.points[k])}</i>`;
+function addScore(n, spend) {
+  if (spend && G.r) G.r.spent += n;
   if (!n) return;
   G.score += n; renderStatus();
-  const el = document.createElement("div"); el.className = "pop"; el.textContent = fmtPts(n);
-  el.style.color = n > 0 ? "var(--good)" : "var(--bad)"; document.body.appendChild(el); setTimeout(() => el.remove(), 1000);
+  document.querySelectorAll(".pop").forEach(e => e.remove());
+  const el = document.createElement("span"); el.className = "pop"; el.textContent = fmtPts(n);
+  el.style.color = n > 0 ? "var(--good)" : "var(--bad)"; $("scoreWrap").appendChild(el); setTimeout(() => el.remove(), 1100);
 }
 
 function morePlot() {
   const r = G && G.r; if (!r || r.done || !r.plot || r.revealed >= r.plot.sentences.length) return;
-  r.revealed++; addScore(Data.settings.points.more); renderPlot(true); sfx.page();
+  r.revealed++; addScore(Data.settings.points.more, true); renderPlot(true); renderStrikes(); sfx.page();
 }
 function useHint() {
   const r = G && G.r; if (!r || r.done || !r.plot || r.hints >= availableClues().length) return;
-  r.hints++; addScore(Data.settings.points.hint); renderInfobox(); sfx.page();
+  r.hints++; addScore(Data.settings.points.hint, true); renderInfobox(); renderStrikes();
+  $("infobox").classList.toggle("develop", r.hints === 1); sfx.page();
 }
 function submitGuess(text) {
   const r = G && G.r; if (!r || r.done || !r.plot) return;
@@ -660,23 +798,23 @@ function submitGuess(text) {
   if (isMatch(text, r.m)) return endRound("correct");
   if (nearMiss(text, r.m) && !r.nearWarned) {
     r.nearWarned = true;
-    return feedback("warn", "So close.", "That's nearly it. Check the spelling and try again. This one didn't cost a guess.");
+    return feedback("warn", "So close", "Check the spelling and try again. That one didn't cost a guess.");
   }
-  r.strikes++; r.wrong.push(text); addScore(Data.settings.points.wrong); sfx.bad();
+  r.strikes++; r.wrong.push(text); addScore(Data.settings.points.wrong, true); sfx.bad();
   const bar = $("gbar"); bar.classList.remove("err"); void bar.offsetWidth; bar.classList.add("err");
   $("gIn").select();
   renderStrikes();
   if (r.strikes >= Data.settings.strikes) return endRound("failed");
-  feedback("bad", `Not “${text}”.`, `${Data.settings.strikes - r.strikes} left. Keep reading or unlock a clue if you're stuck.`);
+  feedback("bad", `Not ${esc(text)}`, "Keep reading or unlock a clue if you're stuck.");
 }
 function choose(i) {
   const r = G && G.r; if (!r || r.done) return;
   const pickM = r.choices[i], btns = $("choiceBox").querySelectorAll("button");
   if (pickM.id === r.m.id) { btns[i].classList.add("ok"); return endRound("correct"); }
   btns[i].classList.add("no"); btns[i].disabled = true; r.strikes++; r.wrong.push(pickM.title);
-  addScore(Data.settings.points.wrong); sfx.bad();
-  if (r.strikes >= 2) return endRound("failed");
-  feedback("bad", "Not that one.", "One more try, or keep reading.");
+  addScore(Data.settings.points.wrong, true); sfx.bad(); renderStrikes();
+  if (r.strikes >= maxStrikes()) return endRound("failed");
+  feedback("bad", "Not that one", "You have one more try.");
 }
 function skip() { if (G && G.r && !G.r.done && G.r.plot) endRound("skipped"); }
 function feedback(kind, title, sub, extra) {
@@ -692,24 +830,28 @@ async function endRound(result, timedOut) {
     G.streak++;
     const bonus = G.streak > 1 ? Math.min(10, S.streakBonus * (G.streak - 1)) : 0;
     pts = S.points.correct + bonus; addScore(pts); sfx.good();
-    title = `Correct: ${esc(r.m.title)} (${r.m.year})`;
-    sub = `+${S.points.correct}${bonus ? ` and a +${bonus} streak bonus` : ""}. You read ${r.revealed} sentence${r.revealed === 1 ? "" : "s"}.`;
+    title = `${esc(r.m.title)} (${r.m.year})`;
+    sub = `Named in ${r.revealed} sentence${r.revealed === 1 ? "" : "s"} for ${fmtPts(S.points.correct)} points${bonus ? `, plus ${bonus} for the streak` : ""}.`;
+    if (collect(r)) sub += " Its poster is now in your collection.";
   } else {
     G.streak = 0;
     if (result === "skipped" && !timedOut) { addScore(S.points.skip); pts = S.points.skip; }
     result === "failed" ? sfx.bad() : sfx.skip();
-    title = timedOut ? `Time's up. It was ${esc(r.m.title)} (${r.m.year})` : result === "failed" ? `Out of guesses. It was ${esc(r.m.title)} (${r.m.year})` : `Skipped. It was ${esc(r.m.title)} (${r.m.year})`;
-    sub = `Directed by ${esc(r.m.director)}.`;
+    title = `It was ${esc(r.m.title)} (${r.m.year})`;
+    sub = timedOut ? "Time ran out." : result === "failed" ? "Out of guesses." : `Skipped for ${fmtPts(S.points.skip)} points.`;
   }
   G.results[G.idx] = { m: r.m, result, helped, revealed: r.revealed, hints: r.hints, strikes: r.strikes, url: r.plot && r.plot.url || "" };
+  $("artBox").classList.add("done"); $("infobox").classList.remove("develop"); $("infobox").classList.add("reveal");
   renderPlot(false); renderInfobox(); renderDots(); renderStatus();
+  $("stTimer").classList.remove("low"); document.querySelector("#v-game .gtools").classList.add("hide");
   setActs(false); hideAc();
   $("guessWrap").classList.add("hide");
   if (G.mode === "choice") $("choiceBox").querySelectorAll("button").forEach((b, i) => { b.disabled = true; if (G.r.choices[i].id === r.m.id) b.classList.add("ok"); });
   const last = G.idx >= G.queue.length - 1;
   feedback(result === "correct" ? "good" : result === "failed" ? "bad" : "warn", title, sub,
-    `<div class="sub" id="pctLine"></div><div class="next"><button class="btn pri" id="nextBtn">${last ? "See results ▸" : "Next film ▸"}</button></div>`);
-  $("nextBtn").onclick = nextRound; $("nextBtn").focus();
+    `<div class="sub" id="pctLine"></div><div class="next"><button class="btn pri" id="nextBtn">${last ? "See results" : "Next film"}</button></div>`);
+  $("nextBtn").onclick = nextRound; $("nextBtn").focus({ preventScroll: true });
+  if (!$("v-game").classList.contains("hide") && $("fbBox").getBoundingClientRect().top < 0) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
   const st = await Data.result(r.m.id, result, r.revealed);
   if (st && $("pctLine") && G.r === r) $("pctLine").textContent = st.plays > 1 ? `${st.pct}% of ${st.plays} plays got this one.` : "You're the first to play this film here.";
 }
@@ -719,18 +861,19 @@ function startTimer(sec) {
   $("stTimer").classList.remove("hide"); $("tbar").classList.remove("hide");
   const tick = () => {
     $("stTime").textContent = Math.floor(G.r.left / 60) + ":" + String(G.r.left % 60).padStart(2, "0");
-    $("tfill").style.width = (100 * G.r.left / G.r.total) + "%"; $("tbar").classList.toggle("low", G.r.left <= 10);
+    $("tfill").style.width = (100 * G.r.left / G.r.total) + "%"; $("tbar").classList.toggle("low", G.r.left <= 10); $("stTimer").classList.toggle("low", G.r.left <= 10);
   };
   tick(); G.r.tick = tick;
   timerH = setInterval(() => {
     if (!G || !G.r || G.r.done) return stopTimer();
+    if ($("v-game").classList.contains("hide")) return;                 // paused while another page is open
     G.r.left--; tick();
     if (G.r.left <= 5 && G.r.left > 0) tone(660, .05, "square", .02);
     if (G.r.left <= 0) endRound("skipped", true);
   }, 1000);
 }
 function stopTimer() { if (timerH) clearInterval(timerH); timerH = null; if (!G || G.mode !== "timed") { $("stTimer").classList.add("hide"); $("tbar").classList.add("hide"); } }
-function buyTime() { const r = G && G.r; if (!r || r.done || G.mode !== "timed") return; r.left += 10; r.total += 10; r.timeBought = true; addScore(Data.settings.points.time); if (r.tick) r.tick(); }
+function buyTime() { const r = G && G.r; if (!r || r.done || G.mode !== "timed") return; r.left += 10; r.total += 10; r.timeBought = true; addScore(Data.settings.points.time, true); renderStrikes(); if (r.tick) r.tick(); }
 
 let endArmed = null;
 function endGame() {
@@ -746,7 +889,7 @@ function endGame() {
 
 /* ===================== autocomplete ===================== */
 let acIdx = -1;
-function updateAcToggle() { $("acToggle").textContent = "Suggestions: " + (Data.settings.autocomplete ? "on" : "off"); }
+function updateAcToggle() { $("acToggle").textContent = Data.settings.autocomplete ? "Turn off suggestions" : "Turn on suggestions"; }
 function showAc() {
   const box = $("acBox"), q = nrm($("gIn").value);
   if (!Data.settings.autocomplete || q.length < 2) return hideAc();
@@ -772,7 +915,7 @@ const BADGES = [
   { id: "oneliner", name: "One-liner", desc: "Name a film from its first sentence alone", test: s => !!s.oneLiner },
   { id: "roll", name: "On a roll", desc: "Name 5 films in a row", test: s => s.bestStreak >= 5 },
   { id: "run", name: "Box office run", desc: "Name 10 films in a row", test: s => s.bestStreak >= 10 },
-  { id: "purist", name: "Purist", desc: "Get 7 of 10 or better with no clues", test: s => !!s.purist },
+  { id: "purist", name: "Purist", desc: "Name 70% of 10 or more films with no clues", test: s => !!s.purist },
   { id: "perfect", name: "Perfect day", desc: "Get every film in a daily challenge", test: s => !!s.perfectDay },
   { id: "regular", name: "Regular", desc: "Play the daily challenge 3 days in a row", test: s => (s.bestDaily || 0) >= 3 },
   { id: "eras", name: "Time traveler", desc: "Name a film from every era", test: s => ERA_KEYS.every(k => s.eras && s.eras[k] && s.eras[k].c > 0) },
@@ -782,130 +925,188 @@ function getStats() { return Object.assign({ games: 0, best: 0, correct: 0, answ
 function finish() {
   stopTimer();
   const res = G.results.filter(Boolean);
+  $("tabGame").classList.add("hide"); G.over = true;
+  if (!res.length) { toast("Game ended before the first film"); return show("home"); }
   const correct = res.filter(r => r.result === "correct").length;
-  const st = getStats();
-  if (res.length) {
+  const st = getStats(), key = "wp_daily_" + G.date, earlier = G.daily ? store.get(key, null) : null;
+  const rec = { score: G.score, correct, total: G.daily ? G.size : res.length, grid: grid() };
+  if (!earlier) {                                                       // a daily replay is practice: no stats or badges
     st.games++; st.correct += correct; st.answered += res.length; st.best = Math.max(st.best, G.score); st.xp += Math.max(0, G.score);
     let run = 0, best = 0; for (const r of res) { run = r.result === "correct" ? run + 1 : 0; best = Math.max(best, run); }
     st.bestStreak = Math.max(st.bestStreak, best);
     st.eras = st.eras || {};
     for (const r of res) { const e = st.eras[r.m.decade] || (st.eras[r.m.decade] = { c: 0, a: 0 }); e.a++; if (r.result === "correct") e.c++; }
     if (res.some(r => r.result === "correct" && r.revealed === 1 && !r.hints && !r.strikes)) st.oneLiner = true;
-    if (res.length >= 10 && correct >= 7 && !res.some(r => r.hints)) st.purist = true;
-    if (G.daily && !store.get("wp_daily_" + G.date, null)) {
+    if (res.length >= 10 && correct / res.length >= .7 && !res.some(r => r.hints)) st.purist = true;
+    if (G.daily) {
       const y = new Date(); y.setDate(y.getDate() - 1);
       st.dailyStreak = st.lastDaily === localDate(y) ? (st.dailyStreak || 0) + 1 : st.lastDaily === G.date ? st.dailyStreak : 1;
       st.lastDaily = G.date; st.bestDaily = Math.max(st.bestDaily || 0, st.dailyStreak);
-      if (correct === res.length && res.length >= 5) st.perfectDay = true;
+      if (correct === G.size && G.size >= 5) st.perfectDay = true;
     }
     const before = new Set(st.badges || []);
     st.badges = BADGES.filter(b => b.test(st)).map(b => b.id);
     store.set("wp_stats", st);
     const fresh = BADGES.filter(b => st.badges.includes(b.id) && !before.has(b.id));
-    if (fresh.length) setTimeout(() => toast("New badge: " + fresh.map(b => b.name).join(", ")), 600);
-    if (G.daily && !store.get("wp_daily_" + G.date, null)) store.set("wp_daily_" + G.date, { score: G.score, correct, total: res.length, grid: grid() });
+    if (fresh.length) setTimeout(() => toast((fresh.length > 1 ? "New badges: " : "New badge: ") + fresh.map(b => b.name).join(", ")), 600);
+    if (G.daily) store.set(key, rec);
   }
-  $("statusBox").classList.add("hide"); $("tabGame").classList.add("hide");
   show("results");
-  $("rTitle").textContent = G.daily ? `Daily challenge, ${G.date}` : "Results";
-  $("rFrom").textContent = `${MODES.find(x => x.id === G.mode).name}${G.daily ? "" : " · " + (ERAS.find(e => e[0] === pick.era) || ERAS[0])[1]}`;
-  const acc = res.length ? Math.round(100 * correct / res.length) : 0;
-  $("rBig").innerHTML = [[G.score, "Score"], [`${correct}/${res.length}`, "Correct"], [acc + "%", "Accuracy"], [st.best, "Your best"]].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
-  $("rTable").innerHTML = `<thead><tr><th>#</th><th>Film</th><th>Result</th><th>Sentences</th><th>Clues</th></tr></thead><tbody>` +
-    res.map((r, i) => `<tr><td data-l="#" class="n">${i + 1}</td><td data-l="Film"><a href="${esc(r.url || "https://en.wikipedia.org/w/index.php?search=" + encodeURIComponent(r.m.title + " " + r.m.year + " film"))}" target="_blank" rel="noopener"><i>${esc(r.m.title)}</i></a> (${r.m.year})</td><td data-l="Result">${{ correct: r.helped ? "🟨 Correct" : "🟩 Correct", failed: "🟥 Missed", skipped: "⬛ Skipped" }[r.result]}</td><td data-l="Sentences" class="n">${r.revealed}</td><td data-l="Clues" class="n">${r.hints}</td></tr>`).join("") + "</tbody>";
-  if (acc >= 70 && res.length >= 5) sfx.end();
-  $("lbArea").innerHTML = "";
-  if (G.daily && Data.online() && res.length) renderLbForm(correct, res.length);
+  const era = (ERAS.find(e => e[0] === pick.era) || ERAS[0])[1];
+  $("rTitle").textContent = `${correct} of ${res.length} named`;
+  $("rFrom").textContent = G.daily ? `Daily challenge, ${niceDate(G.date)}` : `${MODES.find(x => x.id === G.mode).name}, ${era === "All eras" ? "all eras" : era}`;
+  $("rBig").innerHTML = figs([[minus(G.score), "Points"], [minus(st.best), "Your best"]]);
+  $("againBtn").textContent = G.daily ? "Play the daily again" : "Play again";
+  const color = r => r.result === "correct" ? (r.helped ? "--warn" : "--good") : r.result === "failed" ? "--bad" : "--muted";
+  $("rWall").innerHTML = res.map(r => {
+    const win = r.result === "correct", s = `${r.revealed} sentence${r.revealed === 1 ? "" : "s"}`, c = r.hints ? `, ${r.hints} clue${r.hints === 1 ? "" : "s"}` : "";
+    return `<figure class="${win ? "" : "lost"}">${POSTER.svg(r.m, ALL_KNOWN)}<figcaption><b style="--c:var(${color(r)})">${win ? "Named" : r.result === "failed" ? "Missed" : "Skipped"}</b>${win ? "in" : "after"} ${s}${c}<br><a href="${articleUrl(r)}" target="_blank" rel="noopener">Wikipedia article<span class="sr"> for ${esc(r.m.title)}</span></a></figcaption></figure>`;
+  }).join("");
+  if (correct / res.length >= .7 && res.length >= 5) sfx.end();
+  $("lbArea").innerHTML = ""; $("boardBox").innerHTML = "";
+  if (G.daily && Data.online()) renderLbForm($("lbArea"), G.date, earlier || rec, !!earlier);
 }
+const ALL_KNOWN = { genre: true, year: true, director: true, title: true };
+const niceDate = d => { const [y, m, n] = d.split("-").map(Number); return new Date(y, m - 1, n).toLocaleDateString(undefined, { month: "long", day: "numeric" }); };
+const figs = list => list.map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("");
+const articleUrl = r => esc(r.url || "https://en.wikipedia.org/w/index.php?search=" + encodeURIComponent(r.m.title + " " + r.m.year + " film"));
 function grid() { return G.results.filter(Boolean).map(r => r.result === "correct" ? (r.helped ? "🟨" : "🟩") : r.result === "failed" ? "🟥" : "⬛").join(""); }
 function shareText() {
   const res = G.results.filter(Boolean), c = res.filter(r => r.result === "correct").length;
   const link = /^https?:$/.test(location.protocol) && !/claude/.test(location.host) ? "\n" + location.origin + location.pathname : "";
   return `WikiPlotz ${G.daily ? "daily " + G.date : MODES.find(x => x.id === G.mode).name}\n${c}/${res.length} · ${G.score} pts\n${grid()}${link}`;
 }
-function renderLbForm(correct, total) {
-  const name = store.get("wp_name", "");
-  $("lbArea").innerHTML = `<div class="pv" style="margin-top:16px"><b style="font-family:var(--serif);font-size:18px;font-weight:400">Add your score to today's leaderboard</b>
-    <div class="lbform"><input id="lbName" maxlength="16" placeholder="Your name or initials" value="${esc(name)}"><button class="btn pri" id="lbBtn">Submit</button><span id="lbMsg" class="muted"></span></div></div><div id="lbList"></div>`;
+// Only the first run of the day counts, since a replay already knows the answers.
+function renderLbForm(box, date, rec, replay) {
+  const note = replay ? `Replays are practice, so only your first run counts. It was ${rec.correct} of ${rec.total} for ${minus(rec.score)} points.` : "";
+  if (rec.submitted) {
+    box.innerHTML = `<div class="pv">Your score is on today's leaderboard. ${note}</div><div id="lbList"></div>`;
+    Data.daily(date).then(d => { if (d && $("lbList")) $("lbList").innerHTML = lbTable(d.scores); });
+    return;
+  }
+  box.innerHTML = `<div class="pv"><h2>Add your score to today's leaderboard</h2>${note ? `<div class="muted">${note}</div>` : ""}
+    <div class="lbform"><input id="lbName" maxlength="16" placeholder="Name or initials" aria-label="Name or initials" value="${esc(store.get("wp_name", ""))}"><button class="btn pri" id="lbBtn">Add score</button><span id="lbMsg" class="muted" role="status"></span></div></div><div id="lbList"></div>`;
   $("lbBtn").onclick = async () => {
     const n = $("lbName").value.trim(); if (!n) return $("lbName").focus();
     store.set("wp_name", n); $("lbBtn").disabled = true;
     try {
-      const r = await Data.api("POST", "daily", { date: G.date, name: n, score: G.score, correct, total, grid: grid() });
-      $("lbMsg").textContent = r.rank ? `You're #${r.rank} today.` : "Saved.";
+      const r = await Data.api("POST", "daily", { date, name: n, score: rec.score, correct: rec.correct, total: rec.total, grid: rec.grid });
+      rec.submitted = true; store.set("wp_daily_" + date, rec);
+      $("lbMsg").textContent = r.rank ? `You're number ${r.rank} today.` : "Saved.";
       $("lbList").innerHTML = lbTable(r.scores);
+      if ($("boardToday")) $("boardToday").innerHTML = "";
     } catch (e) { $("lbMsg").textContent = e.message; $("lbBtn").disabled = false; }
   };
 }
 function lbTable(rows) {
-  if (!rows || !rows.length) return '<p class="muted">No scores yet today. Be the first.</p>';
-  return `<table class="wt"><thead><tr><th>#</th><th>Player</th><th>Score</th><th>Correct</th><th>Result</th></tr></thead><tbody>` +
-    rows.map((r, i) => `<tr><td class="n">${i + 1}</td><td>${esc(r.name)}</td><td class="n">${r.score}</td><td class="n">${r.correct}/${r.total}</td><td>${esc(r.grid)}</td></tr>`).join("") + "</tbody></table>";
+  if (!rows || !rows.length) return '<p class="muted">No scores yet today.</p>';
+  return `<table class="wt"><thead><tr><th class="n">Rank</th><th>Player</th><th class="n">Points</th><th class="n">Named</th><th>Films</th></tr></thead><tbody>` +
+    rows.map((r, i) => `<tr><td class="n">${i + 1}</td><td>${esc(r.name)}</td><td class="n">${minus(r.score)}</td><td class="n">${r.correct}/${r.total}</td><td>${esc(r.grid)}</td></tr>`).join("") + "</tbody></table>";
+}
+
+/* ===================== collection ===================== */
+// wp_found: { movieId: { d: date first named, s: sentences read } }
+let found = store.get("wp_found", {});
+function collect(r) {
+  if (found[r.m.id]) return false;
+  found[r.m.id] = { d: localDate(), s: r.revealed, u: r.plot && r.plot.url || "" };
+  store.set("wp_found", found); return true;
+}
+function renderShelf() {
+  const have = Data.movies.filter(m => found[m.id]).length;
+  $("shelfFrom").innerHTML = `Name a film in any mode and its poster goes up here. ${have ? `You have <b style="color:var(--ink)">${have}</b> of ${Data.movies.length}. ` : ""}Collections are saved in this browser.`;
+  $("shelfBox").innerHTML = ERAS.slice(1).map(([k, label]) => {
+    const all = Data.movies.filter(m => m.decade === k), got = all.filter(m => found[m.id]), left = all.length - got.length;
+    if (!all.length) return "";
+    return `<section class="era"><h2>${label} <small>${got.length} of ${all.length}</small></h2>
+      ${got.length ? `<div class="shelf">${got.map(m => { const f = found[m.id];
+        return `<a href="${articleUrl({ m, url: f.u })}" target="_blank" rel="noopener" title="${esc(m.title)} (${m.year}). First named ${niceDate(f.d)}, in ${f.s} sentence${f.s === 1 ? "" : "s"}.">${POSTER.svg(m, ALL_KNOWN)}</a>`; }).join("")}</div>` : ""}
+      ${left ? `<div class="blanks" role="img" aria-label="${left} still to find">${"<i></i>".repeat(left)}</div>` : ""}</section>`;
+  }).join("");
 }
 
 /* ===================== home, board, rules ===================== */
+let wallIds = null;
+function renderWall() {
+  if (!wallIds) wallIds = shuffle(Data.movies.slice()).slice(0, 17).map(m => m.id);
+  const list = wallIds.map(id => Data.movies.find(m => m.id === id)).filter(Boolean);
+  $("wall").innerHTML = list.map((m, i) => `<div class="w">${POSTER.svg(m, i % 5 === 2 && !found[m.id] ? {} : Object.assign({ wipe: !found[m.id] }, ALL_KNOWN))}</div>`).join("");
+}
+function choosePick(k, v, row) {                                         // redraw, but keep keyboard focus on the choice
+  pick[k] = v; store.set("wp_pick", pick); renderHome();
+  const b = $(row).querySelector("[aria-pressed=true]"); if (b) b.focus();
+}
 function renderHome() {
   $("hCount").textContent = Data.movies.length;
-  $("hSource").textContent = { static: "", local: "local server", cloudflare: "online" }[Data.backend] || "";
-  $("modeBox").innerHTML = MODES.map(m => `<button class="mode${pick.mode === m.id ? " on" : ""}" data-m="${m.id}"><b>${m.name}</b><span>${m.desc}</span></button>`).join("");
-  $("modeBox").querySelectorAll("button").forEach(b => b.onclick = () => { pick.mode = b.dataset.m; store.set("wp_pick", pick); renderHome(); });
+  renderWall();
+  $("resumeBtn").classList.toggle("hide", !(G && G.r && !G.over));
+  $("modeBox").innerHTML = MODES.map(m => `<button class="mode${pick.mode === m.id ? " on" : ""}" aria-pressed="${pick.mode === m.id}" data-m="${m.id}"><b>${m.name}</b><span>${m.desc}</span></button>`).join("");
+  $("modeNote").textContent = MODES.find(m => m.id === pick.mode).desc;
+  $("modeBox").querySelectorAll("button").forEach(b => b.onclick = () => choosePick("mode", b.dataset.m, "modeBox"));
   const counts = {}; Data.movies.forEach(m => counts[m.decade] = (counts[m.decade] || 0) + 1);
-  $("eraRow").innerHTML = "<label>Era</label>" + ERAS.filter(e => e[0] === "all" || counts[e[0]]).map(([k, l]) => `<button class="chip${pick.era === k ? " on" : ""}" data-e="${k}">${l} <span class="muted" style="color:inherit;opacity:.65">${k === "all" ? Data.movies.length : counts[k]}</span></button>`).join("");
-  $("eraRow").querySelectorAll("button").forEach(b => b.onclick = () => { pick.era = b.dataset.e; store.set("wp_pick", pick); renderHome(); });
-  $("lenRow").innerHTML = "<label>Films</label>" + LENS.map(n => `<button class="chip${pick.len === n ? " on" : ""}" data-n="${n}">${n}</button>`).join("");
-  $("lenRow").querySelectorAll("button").forEach(b => b.onclick = () => { pick.len = +b.dataset.n; store.set("wp_pick", pick); renderHome(); });
+  $("eraRow").innerHTML = ERAS.filter(e => e[0] === "all" || counts[e[0]]).map(([k, l]) => `<button class="chip${pick.era === k ? " on" : ""}" aria-pressed="${pick.era === k}" data-v="${k}">${l} <small>${k === "all" ? Data.movies.length : counts[k]}</small></button>`).join("");
+  $("eraRow").querySelectorAll("button").forEach(b => b.onclick = () => choosePick("era", b.dataset.v, "eraRow"));
+  $("lenRow").innerHTML = LENS.map(n => `<button class="chip${pick.len === n ? " on" : ""}" aria-pressed="${pick.len === n}" data-v="${n}">${n}</button>`).join("");
+  $("lenRow").querySelectorAll("button").forEach(b => b.onclick = () => choosePick("len", +b.dataset.v, "lenRow"));
   const today = localDate(), done = store.get("wp_daily_" + today, null), st0 = getStats();
-  $("dDate").textContent = new Date().toLocaleDateString(undefined, { month: "long", day: "numeric" });
+  $("dMon").textContent = new Date().toLocaleDateString(undefined, { month: "long" });
   $("dDay").textContent = new Date().getDate();
   const ds = st0.lastDaily === today || st0.lastDaily === localDate(new Date(Date.now() - 864e5)) ? (st0.dailyStreak || 0) : 0;
-  $("dText").innerHTML = done ? `Done today: <b>${done.correct}/${done.total}</b>, ${done.score} points <span>${esc(done.grid)}</span>${ds > 1 ? `<br>🔥 ${ds}-day streak` : ""}<br><span class="muted" id="dCount"></span> <button class="linkbtn" id="dShare">Copy result</button>`
-    : `The same ${Data.settings.dailyCount} films for every player today, classic rules.${Data.online() ? " Finish to join the leaderboard." : ""}`;
-  $("dailyBtn").textContent = done ? "Replay today's films" : "Play the daily challenge";
+  $("dText").innerHTML = done ? `You named <b>${done.correct} of ${done.total}</b> for ${minus(done.score)} points.<br>${esc(done.grid)}<br>${ds > 1 ? `${ds} days in a row. ` : ""}<span class="muted" id="dCount"></span><br><button class="linkbtn" id="dShare">Copy result</button>`
+    : `The same ${Data.settings.dailyCount} films for everyone today, with classic rules.${Data.online() ? " Your first run goes on the leaderboard." : ""}`;
+  $("dailyBtn").textContent = done ? "Replay today's films" : "Play today's films";
   if (done) {
-    $("dShare").onclick = async () => { try { await navigator.clipboard.writeText(`WikiPlotz daily ${today}\n${done.correct}/${done.total} · ${done.score} pts\n${done.grid}`); toast("Result copied."); } catch (e) { toast("Couldn't copy on this browser."); } };
+    $("dShare").onclick = async () => { try { await navigator.clipboard.writeText(`WikiPlotz daily ${today}\n${done.correct}/${done.total} · ${done.score} pts\n${done.grid}`); toast("Result copied"); } catch (e) { toast("Couldn't copy on this browser."); } };
     const tick = () => { const el = $("dCount"); if (!el) return clearInterval(dTimer); const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n;
       el.textContent = `New films in ${Math.floor(t / 36e5)}h ${Math.floor(t % 36e5 / 6e4)}m.`; };
     clearInterval(dTimer); tick(); dTimer = setInterval(tick, 30000);
   }
-  const st = getStats(), lvl = Math.floor(Math.sqrt(st.xp / 40)) + 1, base = 40 * (lvl - 1) ** 2, nxt = 40 * lvl ** 2;
-  $("recordBox").innerHTML = st.games ? `<ul class="facts"><li><b>${st.games}</b> game${st.games === 1 ? "" : "s"} played, best score <b>${st.best}</b></li><li><b>${st.correct}</b> of ${st.answered} films named (${Math.round(100 * st.correct / Math.max(1, st.answered))}%)</li><li>Longest streak: <b>${st.bestStreak}</b></li></ul>
-    <div class="muted" style="font-size:13px;margin-top:8px">Reader level ${lvl}</div><div class="xp"><i style="width:${Math.min(100, 100 * (st.xp - base) / (nxt - base))}%"></i></div>
-    <div class="erabars">${ERA_KEYS.map(k => { const e = (st.eras || {})[k] || { c: 0, a: 0 }, pc = e.a ? Math.round(100 * e.c / e.a) : 0;
-      return `<div><span>${(ERAS.find(x => x[0] === k) || [k, k])[1]}</span><i><i style="width:${pc}%"></i></i><span>${e.a ? pc + "%" : "–"}</span></div>`; }).join("")}</div>
-    <div class="badges">${BADGES.map(b => { const on = (st.badges || []).includes(b.id); return `<div class="badge ${on ? "on" : "off"}" title="${esc(b.desc)}"><b>${on ? "★ " : ""}${b.name}</b>${b.desc}</div>`; }).join("")}</div>`
-    : `<p class="muted" style="margin:0">Your games, accuracy and streaks will show up here. They're saved in this browser only.</p>`;
-  $("playNote").textContent = `${MODES.find(m => m.id === pick.mode).name}, ${(ERAS.find(e => e[0] === pick.era) || ERAS[0])[1].toLowerCase()}, ${pick.len} films`;
+  const st = st0, have = Data.movies.filter(m => found[m.id]).length;
+  $("recordBox").innerHTML = st.games ? `<dl class="figs">${figs([[st.correct, "Films named"], [Math.round(100 * st.correct / Math.max(1, st.answered)) + "%", "Accuracy"], [st.bestStreak, "Best streak"], [minus(st.best), "Best score"]])}</dl>
+    <p style="margin-top:12px"><button class="linkbtn" id="recShelf">${have} of ${Data.movies.length} posters collected</button></p>
+    <div class="erabars" role="group" aria-label="Accuracy by era">${ERA_KEYS.map(k => { const e = (st.eras || {})[k] || { c: 0, a: 0 }, pc = e.a ? Math.round(100 * e.c / e.a) : 0;
+      return `<div title="${e.c} of ${e.a} named"><span>${(ERAS.find(x => x[0] === k) || [k, k])[1]}</span><i><i style="width:${pc}%"></i></i><span>${e.a ? pc + "%" : "–"}</span></div>`; }).join("")}</div>
+    <ul class="badges">${BADGES.map(b => { const on = (st.badges || []).includes(b.id); return `<li class="${on ? "on" : ""}">${icon("star")}<span><b>${b.name}${on ? '<span class="sr"> (earned)</span>' : ""}</b>${b.desc}</span></li>`; }).join("")}</ul>`
+    : `<p class="muted">Finish a game and your accuracy, streaks and badges show up here. They're saved in this browser.</p>`;
+  if ($("recShelf")) $("recShelf").onclick = () => show("shelf");
   if (Data.online()) Data.daily(today).then(d => {
     if (!d || !d.scores.length) return $("newsBox").classList.add("hide");
     $("newsBox").classList.remove("hide");
-    $("newsIn").innerHTML = `<table class="mini">${d.scores.slice(0, 5).map((s, i) => `<tr><td>${i + 1}. ${esc(s.name)} <span class="muted">${esc(s.grid)}</span></td><td>${s.score}</td></tr>`).join("")}</table>`;
+    $("newsIn").innerHTML = `<table class="mini">${d.scores.slice(0, 5).map((s, i) => `<tr><td>${i + 1}. ${esc(s.name)} <span class="muted">${esc(s.grid)}</span></td><td>${minus(s.score)}</td></tr>`).join("")}</table>`;
   });
 }
 async function renderBoard() {
   const box = $("boardBox");
-  if (!Data.online()) { box.innerHTML = `<p>The leaderboard and player statistics need the online version of WikiPlotz (local server or Cloudflare). This copy is running on its own, so only your own record is kept.</p>`; return; }
-  box.innerHTML = "<p class='muted'>Loading…</p>";
+  if (!Data.online()) { box.innerHTML = `<p class="prose">This copy of WikiPlotz runs on its own, so there are no shared scores. Run the local server or the Cloudflare version to get a leaderboard and film statistics.</p>`; return; }
+  box.innerHTML = "<p class='muted'>Loading scores</p>"; $("lbArea").innerHTML = "";
   const [d, st] = await Promise.all([Data.daily(localDate()), Data.stats()]);
   const rows = Data.movies.map(m => ({ m, s: st[m.id] })).filter(x => x.s && x.s.plays >= 3).map(x => Object.assign(x, { pct: Math.round(100 * x.s.correct / x.s.plays) }));
   const hard = rows.slice().sort((a, b) => a.pct - b.pct || b.s.plays - a.s.plays).slice(0, 10);
   const easy = rows.slice().sort((a, b) => b.pct - a.pct || b.s.plays - a.s.plays).slice(0, 10);
-  const t = list => list.length ? `<table class="wt"><thead><tr><th>Film</th><th>Named by</th><th>Plays</th></tr></thead><tbody>${list.map(x => `<tr><td><i>${esc(x.m.title)}</i> (${x.m.year})</td><td class="n">${x.pct}%</td><td class="n">${x.s.plays}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Not enough plays yet (each film needs 3).</p>`;
-  box.innerHTML = `<h2 style="font-size:22px;border-bottom:1px solid var(--line);margin-top:6px">Today's daily challenge</h2>${lbTable(d && d.scores)}
-    <div class="g2" style="margin-top:22px"><div><h2 style="font-size:22px;border-bottom:1px solid var(--line)">Hardest films</h2><div class="scroll">${t(hard)}</div></div>
-    <div><h2 style="font-size:22px;border-bottom:1px solid var(--line)">Easiest films</h2><div class="scroll">${t(easy)}</div></div></div>`;
+  const t = list => list.length ? `<table class="wt"><thead><tr><th>Film</th><th class="n">Named by</th><th class="n">Plays</th></tr></thead><tbody>${list.map(x => `<tr><td><i>${esc(x.m.title)}</i> (${x.m.year})</td><td class="n">${x.pct}%</td><td class="n">${x.s.plays}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">A film shows up here after 3 plays.</p>`;
+  const mine = store.get("wp_daily_" + localDate(), null);
+  box.innerHTML = `<div id="boardForm"></div><div id="boardToday"><h2 class="sec">Today's daily challenge</h2><div class="scroll">${lbTable(d && d.scores)}</div></div>
+    <div class="g2" style="margin-top:14px"><div><h2 class="sec">Hardest films</h2><div class="scroll">${t(hard)}</div></div>
+    <div><h2 class="sec">Easiest films</h2><div class="scroll">${t(easy)}</div></div></div>`;
+  if (mine && !mine.submitted) renderLbForm($("boardForm"), localDate(), mine, false);
 }
 function renderRules() {
   const P = Data.settings.points;
-  $("rulesBox").innerHTML = `<p>Every round shows the opening of a real film's <b>Wikipedia plot</b>, starting with one sentence. Character names, actor names and words from the title are <span class="rdx">blacked out</span>. Name the film in as few sentences as you can.</p>
-  <h2 style="font-size:22px;border-bottom:1px solid var(--line);margin:18px 0 8px">Scoring</h2>
-  <table class="wt" style="max-width:520px"><tbody>
-  <tr><td>Correct answer</td><td class="n">${fmtPts(P.correct)}</td></tr><tr><td>Streak bonus, per film in a row</td><td class="n">+${Data.settings.streakBonus}</td></tr>
-  <tr><td>Keep reading (next sentence)</td><td class="n">${P.more}</td></tr><tr><td>Unlock a clue (genre, year, director, cast)</td><td class="n">${P.hint}</td></tr>
-  <tr><td>Wrong guess (${Data.settings.strikes} per film)</td><td class="n">${P.wrong}</td></tr><tr><td>Skip</td><td class="n">${P.skip}</td></tr><tr><td>+10 seconds (timed mode)</td><td class="n">${P.time}</td></tr></tbody></table>
-  <h2 style="font-size:22px;border-bottom:1px solid var(--line);margin:18px 0 8px">Keys</h2>
-  <p><b>Enter</b> guess, or go to the next film · <b>R</b> keep reading · <b>C</b> unlock a clue · <b>S</b> skip · <b>T</b> +10 seconds · <b>1</b> to <b>6</b> pick a choice · <b>Esc</b> close suggestions</p>
-  <h2 style="font-size:22px;border-bottom:1px solid var(--line);margin:18px 0 8px">About the text</h2>
-  <p>Plots come from each film's Wikipedia article and are shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. The article is linked once the film is revealed. If Wikipedia can't be reached, the game uses a short written summary instead and says so. Typos are forgiven, and the leading “The” is optional.</p>`;
+  const demo = Data.movies.find(m => m.id === "jurassic-park-1993") || Data.movies[0], coarse = matchMedia("(pointer:coarse)").matches;
+  const step = (known, head, text) => `<figure>${demo ? POSTER.svg(demo, known) : ""}<figcaption><b>${head}</b>${text}</figcaption></figure>`;
+  $("rulesBox").innerHTML = `<div class="from">Each round starts with one sentence from a film's Wikipedia plot. Names of characters and actors, and words from the title, are <span class="rdx">blacked out</span>. Name the film in as few sentences as you can.</div>
+  <div class="steps">${step({}, "Start", "One sentence and a blank poster.")}${step({ genre: true }, "Unlock the genre", "The poster gets its colors.")}${step({ genre: true, year: true, director: true }, "Year, then director", "The cast comes last.")}${step(ALL_KNOWN, "Name it", "The bars come off, and you keep the poster.")}</div>
+  <div class="rcols"><div><h2 class="sec">Scoring</h2>
+  <table class="wt"><tbody>
+  <tr><td>Name the film</td><td class="n">${fmtPts(P.correct)}</td></tr><tr><td>Each film in a row after the first (up to +10)</td><td class="n">+${Data.settings.streakBonus}</td></tr>
+  <tr><td>Read another sentence</td><td class="n">${fmtPts(P.more)}</td></tr><tr><td>Unlock a clue</td><td class="n">${fmtPts(P.hint)}</td></tr>
+  <tr><td>Wrong guess (${Data.settings.strikes} per film)</td><td class="n">${fmtPts(P.wrong)}</td></tr><tr><td>Skip</td><td class="n">${fmtPts(P.skip)}</td></tr><tr><td>Add 10 seconds, against the clock</td><td class="n">${fmtPts(P.time)}</td></tr></tbody></table>
+  <p class="muted">Typos are forgiven, and you can leave off a leading “The”.</p></div>
+  <div${coarse ? ' class="hide"' : ""}><h2 class="sec">Keyboard</h2>
+  <dl class="keys"><dt><kbd>Enter</kbd></dt><dd>Guess, or go to the next film</dd><dt><kbd>Alt</kbd> <kbd>R</kbd></dt><dd>Read another sentence</dd><dt><kbd>Alt</kbd> <kbd>C</kbd></dt><dd>Unlock a clue</dd><dt><kbd>Alt</kbd> <kbd>S</kbd></dt><dd>Skip</dd><dt><kbd>Alt</kbd> <kbd>T</kbd></dt><dd>Add 10 seconds</dd><dt><kbd>1</kbd> to <kbd>6</kbd></dt><dd>Pick a title in multiple choice</dd></dl>
+  <p class="muted">When you're not typing in the guess box, the letters work without Alt.</p></div></div>
+  <h2 class="sec">About the text and posters</h2>
+  <p class="prose">Plots come from each film's Wikipedia article under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, and the article is linked once the film is revealed. If Wikipedia can't be reached, the game uses a short written summary and says so. The posters are drawn by the game and aren't the films' real posters.</p>`;
 }
 
 /* ===================== admin ===================== */
@@ -914,7 +1115,7 @@ function admCanSave() { return !Data.online() || Data.adminMode === "open" || !!
 function renderAdmin() {
   $("admFrom").textContent = Data.online()
     ? (Data.backend === "cloudflare" ? "Online (Cloudflare): saves go live immediately." : "Local server: saves go to data/movies.json with automatic backups.")
-    : "Standalone copy: edits are saved in this browser only. Use Tools ▸ Export, then rebuild the site.";
+    : "Standalone copy: edits are saved in this browser only. Export them from the Tools tab, then rebuild the site.";
   $("admKeyRow").classList.toggle("hide", !(Data.online() && Data.adminMode === "key" && !Data.key));
   $("admTabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.p === admPane));
   ["movies", "settings", "tools"].forEach(p => $("p-" + p).classList.toggle("hide", p !== admPane));
@@ -934,7 +1135,7 @@ function renderAdmForm() {
   const m = admMovie() || { id: "", title: "", altTitles: [], year: 1995, director: "", genre: "", wiki: "", redact: [], keep: [], fallback: [], hint: "" };
   const isNew = !admMovie();
   const f = (id, label, val, attrs) => `<div class="fld"><label for="${id}">${label}</label><input id="${id}" value="${esc(val)}" ${attrs || ""}></div>`;
-  $("aForm").innerHTML = `<h2 style="font-size:24px;margin-bottom:10px">${isNew ? "Add a film" : esc(m.title)}</h2>
+  $("aForm").innerHTML = `<h2 style="font-size:27px;margin-bottom:10px">${isNew ? "Add a film" : esc(m.title)}</h2>
     <div class="g3">${f("fTitle", "Title", m.title)}${f("fYear", "Year", m.year, 'inputmode="numeric"')}${f("fGenre", "Genre", m.genre || "")}</div>
     <div class="g2">${f("fDirector", "Director (last name)", m.director)}${f("fWiki", "Wikipedia article (blank = automatic)", m.wiki || "", 'placeholder="e.g. Heat (1995 film)"')}</div>
     ${f("fAlt", "Other accepted answers (comma separated)", (m.altTitles || []).join(", "))}
@@ -986,12 +1187,12 @@ async function admDelete() {
 }
 async function admPreview(force) {
   const m = admMovie() ? admRead() : null; if (!m) return;
-  $("fPv").innerHTML = '<div class="pv muted">Loading the article…</div>';
+  $("fPv").innerHTML = '<div class="pv muted">Loading the article</div>';
   let p;
   if (force && Data.online()) { try { p = await Data.api("POST", "admin/refresh?id=" + encodeURIComponent(m.id)); } catch (e) { p = null; } }
   if (!p) { delete Data.plotCache[m.id]; store.del("wp_plot_" + m.id); p = await Data.plot(m); }
   const R = W.buildRedactor(m, p), sus = p.source === "wikipedia" ? W.suspects(p.sentences, R) : [];
-  const html = p.sentences.map(s => W.redact(s, R).map(x => x.r !== undefined ? `<span class="rd">${esc(x.r)}</span>${esc(x.s || "")}` : esc(x.t)).join("")).join(" ");
+  const html = p.sentences.map(s => W.redact(s, R).map(x => x.r !== undefined ? `<span class="rd" title="${esc(x.r)}">${esc(x.r)}</span>${esc(x.s || "")}` : esc(x.t)).join("")).join(" ");
   $("fPv").innerHTML = `<div class="pv"><div class="muted" style="font-size:13px;margin-bottom:6px">${p.source === "wikipedia" ? `From <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.article)}</a> · ${p.sentences.length} sentences · names found in Cast: ${esc((p.characters || []).slice(0, 12).join(", ") || "none")}` : `Backup summary shown: ${esc(p.error || "Wikipedia not reachable from here")}`}</div>${html || "<i>No text.</i>"}
     ${sus.length ? `<div style="margin-top:8px;font-size:13px">Still visible, click to black out: ${sus.map(s => `<button class="tagbtn" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>` : ""}</div>`;
   $("fPv").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { const v = $("fRedact").value.trim(); $("fRedact").value = (v ? v + ", " : "") + b.dataset.s; admPreview(false); });
@@ -1069,11 +1270,13 @@ function renderAdmTools() {
 
 /* ===================== shell ===================== */
 let toastT;
+function drawSound() { $("soundBtn").innerHTML = icon(soundOn ? "sound" : "mute"); $("soundBtn").setAttribute("aria-pressed", soundOn); }
 function toast(msg) { const n = $("notice"); n.textContent = msg; n.classList.remove("hide"); clearTimeout(toastT); toastT = setTimeout(() => n.classList.add("hide"), 3500); }
 function show(view) {
-  ["home", "game", "results", "board", "rules", "admin"].forEach(v => $("v-" + v).classList.toggle("hide", v !== view));
-  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.view === view || (view === "results" && b.dataset.view === "game")));
+  ["home", "game", "results", "shelf", "board", "rules", "admin"].forEach(v => $("v-" + v).classList.toggle("hide", v !== view));
+  $("tabs").querySelectorAll("button").forEach(b => { const on = b.dataset.view === view; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
   if (view === "home") renderHome();
+  if (view === "shelf") renderShelf();
   if (view === "board") renderBoard();
   if (view === "rules") renderRules();
   if (view === "admin") renderAdmin();
@@ -1089,26 +1292,26 @@ function setTheme(t) { document.documentElement.dataset.theme = t; store.set("wp
   if (!Data.online() && Data.movies.length && !Object.keys(Data.plots).length && location.protocol === "file:")
     toast("Opened as a file, so Wikipedia can't be reached and plots use the backup summaries. Put it on a website or run the local server for the real Wikipedia text.");
   if (ADMIN) $("tabAdmin").classList.remove("hide");
-  $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  drawSound();
   $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
     const v = b.dataset.view;
     if (v === "game" && !(G && G.r)) return;
-    if (v === "game" && G && G.idx >= G.queue.length) return show("results");
     show(v);
   });
-  $("brandBtn").onclick = () => { if (!(G && G.r && !G.r.done) || $("v-game").classList.contains("hide")) show("home"); else toast("Finish or end this game first"); };
+  $("brandBtn").onclick = () => show("home");
+  $("resumeBtn").onclick = () => show("game");
   $("playBtn").onclick = () => startGame(false);
   $("dailyBtn").onclick = () => startGame(true);
   $("againBtn").onclick = () => startGame(G && G.daily);
   $("homeBtn").onclick = () => show("home");
-  $("shareBtn").onclick = async () => { try { await navigator.clipboard.writeText(shareText()); toast("Result copied. Paste it anywhere."); } catch (e) { toast("Couldn't copy on this browser."); } };
+  $("shareBtn").onclick = async () => { try { await navigator.clipboard.writeText(shareText()); toast("Result copied"); } catch (e) { toast("Couldn't copy on this browser."); } };
   $("gBtn").onclick = () => submitGuess($("gIn").value);
   $("moreBtn").onclick = morePlot; $("hintBtn").onclick = useHint; $("skipBtn").onclick = skip; $("timeBtn").onclick = buyTime; $("endBtn").onclick = endGame;
   $("acToggle").onclick = () => { Data.settings.autocomplete = !Data.settings.autocomplete; store.set("wp_ac", Data.settings.autocomplete); updateAcToggle(); if (Data.settings.autocomplete) showAc(); else hideAc(); $("gIn").focus(); };
   const ac = store.get("wp_ac", null); if (typeof ac === "boolean") Data.settings.autocomplete = ac;
   $("gIn").addEventListener("input", showAc);
-  $("gIn").addEventListener("blur", () => setTimeout(hideAc, 120));
-  $("soundBtn").onclick = () => { soundOn = !soundOn; store.set("wp_sound", soundOn); $("soundBtn").textContent = soundOn ? "🔊" : "🔇"; sfx.page(); };
+  $("gIn").addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== $("gIn")) hideAc(); }, 120));
+  $("soundBtn").onclick = () => { soundOn = !soundOn; store.set("wp_sound", soundOn); drawSound(); sfx.page(); };
   $("themeBtn").onclick = () => setTheme((document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "light" : "dark");
   $("aSearch").oninput = renderAdmList;
   $("aNew").onclick = () => { admSel = null; renderAdmList(); renderAdmForm(); };
@@ -1120,7 +1323,11 @@ function setTheme(t) { document.documentElement.dataset.theme = t; store.set("wp
   };
   document.addEventListener("keydown", e => {
     const t = document.activeElement, typing = t && /INPUT|TEXTAREA|SELECT/.test(t.tagName);
-    const inGame = !$("v-game").classList.contains("hide") && G && G.r;
+    const inGame = !$("v-game").classList.contains("hide") && G && G.r && !G.over;
+    if (inGame && !G.r.done && e.altKey && !e.ctrlKey && !e.metaKey) {     // Alt+letter works while typing a guess
+      const act = { KeyR: morePlot, KeyC: useHint, KeyS: skip, KeyT: buyTime }[e.code];
+      if (act) { e.preventDefault(); act(); } return;
+    }
     if (typing && t.id === "gIn") {
       if (e.key === "ArrowDown") { if (acMove(1)) e.preventDefault(); }
       else if (e.key === "ArrowUp") { if (acMove(-1)) e.preventDefault(); }

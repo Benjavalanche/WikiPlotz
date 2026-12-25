@@ -20,10 +20,11 @@ function build(opts) {
   for (const m of movies) if (cache[m.id] && cache[m.id].source === "wikipedia") plots[m.id] = cache[m.id];
 
   let html = rd("index.html");
-  const core = rd("lib/wiki.js");
-  const tag = '<script src="lib/wiki.js"></script>';
-  if (!html.includes(tag)) throw new Error("index.html no longer loads lib/wiki.js; update tools/build.js");
-  html = html.replace(tag, () => "<script>\n" + core.replace(/<\/script/gi, "<\\/script") + "\n</script>");
+  for (const lib of ["lib/wiki.js", "lib/poster.js"]) {
+    const tag = `<script src="${lib}"></script>`;
+    if (!html.includes(tag)) throw new Error(`index.html no longer loads ${lib}; update tools/build.js`);
+    html = html.replace(tag, () => "<script>\n" + rd(lib).replace(/<\/script/gi, "<\\/script") + "\n</script>");
+  }
   const embed = JSON.stringify({ movies, settings, plots, builtAt: new Date().toISOString(), version: VERSION }).replace(/</g, "\\u003c");
   if (!html.includes("/*EMBED*/null")) throw new Error("index.html is missing the /*EMBED*/null marker");
   html = html.replace("/*EMBED*/null", () => embed);
