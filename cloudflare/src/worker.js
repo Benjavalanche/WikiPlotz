@@ -63,7 +63,7 @@ async function sha(s) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (request.method === "OPTIONS") return new Response(null, { status: 204 });
@@ -71,7 +71,8 @@ export default {
     const api = createApi(d1Store(env.DB), {
       backend: "cloudflare", adminKey: env.ADMIN_KEY || "",
       userAgent: env.WIKI_USER_AGENT || "WikiPlotz/3.0 (movie guessing game)",
-      fetch: (u, init) => fetch(u, init)
+      fetch: (u, init) => fetch(u, init),
+      background: p => ctx.waitUntil(p)
     });
     if (!env.ADMIN_KEY && url.pathname.startsWith("/api/admin/"))
       return Response.json({ error: "ADMIN_KEY is not set on this Worker; run: npx wrangler secret put ADMIN_KEY" }, { status: 503 });

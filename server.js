@@ -9,6 +9,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+require("./lib/certs.js");                        // before any request to Wikipedia
 const { createApi, mergeSettings, DEFAULT_SETTINGS } = require("./lib/api.js");
 
 const PORT = parseInt(process.env.PORT, 10) || 8765;
@@ -124,7 +125,7 @@ const api = createApi(store, {
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
-const PUBLIC = new Set(["/index.html", "/lib/wiki.js"]);      // everything else (data, tools) stays private
+const PUBLIC = new Set(["/index.html", "/lib/wiki.js", "/lib/poster.js"]);      // everything else (data, tools) stays private
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
